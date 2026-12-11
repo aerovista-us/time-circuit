@@ -171,7 +171,7 @@
     }catch{state.cart=[];}
   }
 
-  function saveCart(){state.quote=null;state.key=null;try{localStorage.setItem(CART_KEY,JSON.stringify(state.cart));}catch{}renderCart();}
+  function saveCart(){state.quote=null;state.key=null;const status=$('checkoutStatus');if(status)status.textContent=state.checkoutEnabled?'Review your updated bag to obtain a new Commerce quote.':'NXCore Commerce remains the price and checkout authority.';try{localStorage.setItem(CART_KEY,JSON.stringify(state.cart));}catch{}renderCart();}
 
   function addToBag(product,variant){
     const productId=String(product.id||''),variantId=String(variant.id||'');
@@ -248,7 +248,7 @@
       const session=await commerce('/v1/checkout/session',{storeId:STORE_ID,quoteId:quote.quoteId,successUrl:base+'?checkout=returned',cancelUrl:base+'?checkout=cancelled'},state.key);
       if(snapshot!==JSON.stringify(state.cart))throw new Error('Your bag changed. Review checkout again.');
       const url=new URL(session.checkoutUrl);
-      if(session.storeId!==STORE_ID||session.quoteId!==quote.quoteId||session.status!=='created'||url.protocol!=='https:'||url.username||url.password||url.port||!['square.link','checkout.square.site','squareup.com','checkout.squareupsandbox.com'].includes(url.hostname))throw new Error('Payment destination could not be verified.');
+      if(session.storeId!==STORE_ID||session.quoteId!==quote.quoteId||session.status!=='created'||typeof session.sessionId!=='string'||!Number.isFinite(Date.parse(session.expiresAt))||Date.parse(session.expiresAt)<=Date.now()||url.protocol!=='https:'||url.username||url.password||url.port||!['square.link','checkout.square.site','checkout.squareupsandbox.com'].includes(url.hostname))throw new Error('Payment destination could not be verified.');
       show('Opening secure payment. Your bag remains saved until payment is verified.');
       window.location.assign(url.href);
     }catch(error){show(error.message||'Checkout unavailable. Your bag is saved.');}
