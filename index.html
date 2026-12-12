@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./time-circuit-visualizer-v2.css">
   <link rel="stylesheet" href="./time-circuit-theme-system.css">
   <link rel="stylesheet" href="./time-circuit-discovery.css">
+  <link rel="stylesheet" href="./time-circuit-tempo.css">
 </head>
 <body>
   <header class="topbar">
@@ -85,6 +86,11 @@
               <div class="range"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek position"><span id="tDur">0:00</span></div>
               <div class="range small"><span>Vol</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
             </div>
+            <section id="tempoCircuit" class="tempo-circuit" aria-labelledby="tempoTitle">
+              <div class="tempo-clock"><div class="tempo-label" id="tempoTitle">TEMPO CIRCUIT</div><div class="tempo-clock-value"><strong id="tempoBpm">—</strong><span>BPM</span></div><span id="tempoSource" class="tempo-source">Analyzing source tempo</span><span class="tempo-rate" id="tempoRate">1.00×</span></div>
+              <div class="tempo-adjust"><div class="tempo-dial-art" id="tempoKnob" aria-hidden="true"><span></span></div><div class="tempo-controls"><div class="tempo-target-row"><label for="tempoTarget">Target BPM</label><button id="tempoMinus" type="button" aria-label="Decrease target BPM">−</button><input id="tempoTarget" type="number" inputmode="numeric" step="1" aria-label="Target beats per minute"><button id="tempoPlus" type="button" aria-label="Increase target BPM">+</button></div><label class="tempo-slider-label" for="tempoDial">Adjust tempo</label><input id="tempoDial" type="range" min="40" max="240" step="1" value="88" aria-label="Adjust playback tempo"><div class="tempo-actions"><button id="tempo88" type="button">88 BPM</button><button id="tempoReset" type="button">Original speed</button></div></div></div>
+              <p id="tempoState" class="tempo-state">Native tempo · pitch preserved</p><p class="tempo-note">Tempo is estimated from the source audio. Speed changes preserve pitch; extreme settings may affect audio quality.</p>
+            </section>
             <div class="meta"><div>Mode: <span id="mode">IDLE</span></div><div>Status: <span id="hook">ARMING...</span></div></div>
           </section>
 
@@ -101,7 +107,7 @@
               </div>
               <div class="time-circuits">
                 TIME CIRCUITS<br>
-                DEST: <b id="dest">88</b> MPH<br>
+                TEMPO: <b id="dest">—</b> BPM<br>
                 FLUX: <b id="flux">ARMED</b>
               </div>
               <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-label="Audio visualizer">
@@ -175,7 +181,9 @@
     </div>
   </aside>
   <div class="toast" id="toast" hidden></div>
-  <script src="./time-circuit.js?v=discovery1"></script>
+  <script src="./time-circuit-tempo-data.js"></script>
+  <script src="./time-circuit-tempo.js"></script>
+  <script src="./time-circuit.js?v=tempo1"></script>
   <script src="./time-circuit-visual-upgrade.js"></script>
   <script src="./time-circuit-theme-system.js"></script>
   <script src="./future-past-store.js?v=discovery1"></script>
