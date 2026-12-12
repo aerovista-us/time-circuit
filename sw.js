@@ -1,0 +1,37 @@
+/* Offline interface only: never cache catalog, checkout, payment, audio, or API data. */
+'use strict';
+const CACHE='time-circuit-shell-app1';
+const ROOT=new URL('./',self.location.href);
+const SHELL='index.html';
+const ASSETS=[
+ 'index.html','favicon.svg','manifest.webmanifest','icons/tc-192.png','icons/tc-512.png','icons/tc-maskable.png',
+ 'time-circuit.css','time-circuit-80s.css','time-circuit-visualizer-v2.css','time-circuit-theme-system.css',
+ 'time-circuit-discovery.css','time-circuit-tempo.css?v=cockpit1','time-circuit-layout.css?v=drawer1','time-circuit-app.css?v=app1',
+ 'time-circuit-tempo-data.js','time-circuit-tempo.js?v=cockpit1','time-circuit.js?v=app1',
+ 'time-circuit-visual-upgrade.js?v=energy1','time-circuit-theme-system.js','future-past-store.js?v=discovery1','time-circuit-app.js?v=app1',
+ 'images/flux.png','images/marty.png','images/biff.png','images/chick.png','images/doc.png','images/www.png','kids.will.love.it.png',
+ 'images/products/marty.png','images/products/biff.png','images/products/flux.png','images/products/paradox.png','images/products/doc.png'
+];
+const urls=new Set(ASSETS.map(p=>new URL(p,ROOT).href));
+self.addEventListener('install',event=>{
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...urls].map(url=>new Request(url,{cache:'reload',credentials:'same-origin'})))));
+});
+self.addEventListener('activate',event=>{
+ event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('time-circuit-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',event=>{
+ const req=event.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==ROOT.origin||req.headers.has('range'))return;
+ // Allow only root/index navigations without transaction or other query parameters.
+ const ordinaryPage=req.mode==='navigate'&&(url.pathname===ROOT.pathname||url.pathname===new URL(SHELL,ROOT).pathname)&&!url.search;
+ if(!ordinaryPage&&!urls.has(url.href))return;
+ if(url.pathname.endsWith('/store.json')||url.searchParams.has('checkout')||url.searchParams.has('checkout_ref'))return;
+ event.respondWith((async()=>{
+   try{const response=await fetch(req,{cache:'no-cache'});if(response.ok)return response;return response;}
+   catch{
+     const cache=await caches.open(CACHE);
+     const saved=await cache.match(ordinaryPage?new URL(SHELL,ROOT).href:req.url);
+     return saved||new Response('Time Circuit is offline. Reconnect and retry.',{status:503,headers:{'Content-Type':'text/plain;charset=utf-8'}});
+   }
+ })());
+});
