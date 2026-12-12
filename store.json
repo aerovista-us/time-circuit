@@ -4,7 +4,7 @@
   "commerceStoreId": "time-circuit",
   "catalogVersion": "2026-12-11T23:59:00Z",
   "currency": "USD",
-  "checkoutEnabled": false,
+  "checkoutEnabled": true,
   "products": [
     {
       "id": "avp_c8fb4550893f443f994d759320e61bee",
@@ -336,5 +336,12 @@
         }
       ]
     }
-  ]
+  ],
+  "policy": {
+    "collectionMustMatch": "Future's Past",
+    "productTypeMustContain": "hoodie",
+    "canonicalProductIdsOnly": true,
+    "canonicalVariantIdsOnly": true,
+    "denyNonMatchingProducts": true
+  }
 }
