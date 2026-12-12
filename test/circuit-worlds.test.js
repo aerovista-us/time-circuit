@@ -1,0 +1,6 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {gain,levels,assets}=require('../time-circuit-worlds.js');
+test('visual gain is bounded and invalid values fail safe',()=>{assert.equal(gain(.4,2),.8);assert.equal(gain(.8,2),1);assert.equal(gain(.4,.5),.2);assert.equal(gain(NaN,2),0);assert.equal(gain(.4,100),.4);assert.equal(levels.length,4);});
+test('five distinct local world layer pairs and operator are bundled',()=>{const sw=fs.readFileSync('sw.js','utf8');for(const id of ['1955','1985','2015','3026','lost'])for(const f of assets(id)){assert(fs.existsSync(f));assert(sw.includes(f.slice(2)));assert.doesNotMatch(fs.readFileSync(f,'utf8'),/<script|<image|onload=/);}assert.deepEqual(assets('../bad'),[]);assert(sw.includes('images/timelines/worlds/byte.svg'));});
+test('gain hidden until discovery, no separate audio engine, reduced motion respected',()=>{const js=fs.readFileSync('time-circuit-cinematic.js','utf8'),css=fs.readFileSync('time-circuit-worlds.css','utf8');assert.match(js,/gainButton.hidden=true/);assert.match(js,/gainButton.hidden=stage!=='arrived'/);assert.doesNotMatch(js,/new Audio\(|createMediaElementSource/);assert.match(css,/prefers-reduced-motion/);});
