@@ -25,3 +25,14 @@ test('worker caches explicit shell assets only and ignores all transaction, audi
   assert.equal((await request('https://example.test/','GET','navigate')).cached,'https://example.test/index.html');
  });
 });
+
+test('EchoStory promotion is outside cockpit and commerce with secure external attribution',()=>{
+ const start=html.indexOf('<aside class="echostory-promo"'),end=html.indexOf('</aside>',start);
+ assert(start>html.indexOf('id="immersiveScreen"')&&start<html.indexOf('class="listen-grid discovery-lower layout-lower"'));
+ assert(end>start&&end<html.indexOf('id="view-store"'));
+ const promo=html.slice(start,end);
+ const href=promo.match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&');
+ const u=new URL(href);assert.equal(u.origin,'https://echostory.aerovista.us');assert.equal(u.searchParams.get('utm_source'),'time_circuit');assert.equal(u.searchParams.get('utm_medium'),'house_ad');
+ assert.match(promo,/target="_blank" rel="noopener noreferrer"/);assert.doesNotMatch(promo,/<(?:audio|iframe|script)\b/i);
+ assert.match(worker,/time-circuit-shell-app2/);assert.match(worker,/time-circuit-app\.css\?v=app2/);assert.doesNotMatch(worker,/echostory\.aerovista\.us/);
+});

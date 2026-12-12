@@ -1,12 +1,12 @@
 /* Offline interface only: never cache catalog, checkout, payment, audio, or API data. */
 'use strict';
-const CACHE='time-circuit-shell-app1';
+const CACHE='time-circuit-shell-app2';
 const ROOT=new URL('./',self.location.href);
 const SHELL='index.html';
 const ASSETS=[
  'index.html','favicon.svg','manifest.webmanifest','icons/tc-192.png','icons/tc-512.png','icons/tc-maskable.png',
  'time-circuit.css','time-circuit-80s.css','time-circuit-visualizer-v2.css','time-circuit-theme-system.css',
- 'time-circuit-discovery.css','time-circuit-tempo.css?v=cockpit1','time-circuit-layout.css?v=drawer1','time-circuit-app.css?v=app1',
+ 'time-circuit-discovery.css','time-circuit-tempo.css?v=cockpit1','time-circuit-layout.css?v=drawer1','time-circuit-app.css?v=app2',
  'time-circuit-tempo-data.js','time-circuit-tempo.js?v=cockpit1','time-circuit.js?v=app1',
  'time-circuit-visual-upgrade.js?v=energy1','time-circuit-theme-system.js','future-past-store.js?v=discovery1','time-circuit-app.js?v=app1',
  'images/flux.png','images/marty.png','images/biff.png','images/chick.png','images/doc.png','images/www.png','kids.will.love.it.png',
