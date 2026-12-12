@@ -81,3 +81,23 @@ main{width:min(1360px,100%)!important;padding-top:22px!important}
 @media(max-width:660px){.topbar{height:62px!important;padding-inline:10px!important}.brand-mark{width:34px!important;height:34px!important}.brand-copy strong{font-size:11px!important;letter-spacing:.12em!important}.topbar-actions{gap:5px!important}.topbar-actions .icon-btn{min-height:40px;padding-inline:10px!important;font-size:11px!important}.section-nav{top:62px!important;padding:6px 9px!important;gap:4px}.section-nav button{min-height:44px!important;font-size:11px!important;letter-spacing:.07em!important}.shop-nav-icon{width:16px;height:16px}.shop-nav-arrow{display:none}.shop-nav{gap:5px!important;white-space:nowrap}main{padding-top:14px!important;padding-inline:10px!important}.discovery-heading{font-size:9px}.listen-intro{grid-template-columns:1fr;gap:10px}.listen-title-card{padding:15px!important}.listen-title-card .title-row{flex-direction:row;flex-wrap:wrap}.listen-title-card h1{font-size:clamp(30px,9vw,44px)!important}.listen-title-card .subtitle{font-size:13px!important}.merch-feature{grid-template-columns:1.15fr .85fr;min-height:170px;border-radius:14px}.merch-feature-copy{padding:14px 0 14px 16px}.merch-feature h2{font-size:32px}.merch-feature p:not(.eyebrow){font-size:12px;margin-bottom:8px}.merch-feature-art img{max-height:190px}.merch-feature-meta{font-size:10px;margin-top:6px}.merch-feature .eyebrow{font-size:9px}.merch-cta{min-height:44px;font-size:12px;padding:8px 11px}.player-deck{padding:12px!important}.player-deck .range,.player-deck .range.small{min-width:100%}.listen-hero .viz{min-height:340px!important}.archive-shop{align-items:flex-start;flex-direction:column}.store-hero{grid-template-columns:1fr;gap:10px;padding:20px!important;margin-bottom:18px}.store-hero h1{font-size:52px!important}.store-hero-art{max-height:200px;max-width:350px;justify-self:center}.store-hero-art img{max-height:190px}.store-hero .capsule-status{max-width:100%}.store-grid--hoodies{grid-template-columns:1fr!important}.product-art{aspect-ratio:5/4!important}.product-info h2{font-size:21px!important}.drawer-panel{padding:16px!important}.collection-head{gap:10px}.footer-shop{align-self:flex-start}#collection{scroll-margin-top:130px}}
 @media(max-width:360px){.topbar-actions #shareButton{padding-inline:7px!important}.brand-copy strong{font-size:9px!important}.brand-mark{display:none}.section-nav button{font-size:10px!important}.merch-feature h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.merch-cta{transition:none}.merch-cta:hover{transform:none}}
+
+/* Keep both the shop invitation and playback controls compact on narrow phones. */
+@media(max-width:660px){
+ .listen-title-card .pillrow{display:none}
+ .listen-title-card .quote{padding:7px 9px!important;margin-top:8px!important}
+ .listen-title-card .quote .title-row{gap:4px}
+ .listen-title-card .branding{margin-bottom:5px}
+ .listen-intro{gap:9px}
+ .merch-feature-art{padding:8px 8px 8px 0}
+ .merch-feature-art img{max-height:155px}
+ .merch-feature-copy{padding-top:12px;padding-bottom:12px}
+}
+@media(max-width:360px){
+ .merch-feature h2{font-size:28px;line-height:1}
+ .merch-feature .merch-cta{font-size:11px;gap:5px;padding-inline:9px}
+ .merch-feature .merch-cta span{font-size:14px}
+ .merch-feature-art img{max-height:135px}
+ .listen-title-card .subtitle{line-height:1.4}
+ .listen-title-card .quote{font-size:11px}
+}
