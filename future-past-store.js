@@ -27,7 +27,7 @@
   const productIdPattern = /^avp_[a-z0-9_-]+$/i;
   const variantIdPattern = /^avv_[a-z0-9_-]+$/i;
   const forbiddenProviderKey = /^(?:square|provider|variation_id)/i;
-  const state = { products:[], currency:'USD', cart:[] };
+  const state = { products:[], currency:'USD', cart:[], catalogVersion:null, checkoutEnabled:false, quote:null, key:null, busy:false, paymentPending:false };
   const $ = id => document.getElementById(id);
 
   function hasProviderIdentity(value){
@@ -171,13 +171,13 @@
     }catch{state.cart=[];}
   }
 
-  function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(state.cart));}catch{}renderCart();}
+  function saveCart(){state.quote=null;state.key=null;const status=$('checkoutStatus');if(status)status.textContent=state.checkoutEnabled?'Review your updated bag to obtain a new Commerce quote.':'NXCore Commerce remains the price and checkout authority.';try{localStorage.setItem(CART_KEY,JSON.stringify(state.cart));}catch{}renderCart();}
 
   function addToBag(product,variant){
     const productId=String(product.id||''),variantId=String(variant.id||'');
     if(!productIdPattern.test(productId)||!variantIdPattern.test(variantId))return;
     const existing=state.cart.find(line=>line.productId===productId&&line.variantId===variantId);
-    if(existing)existing.quantity+=1;
+    if(existing){if(existing.quantity>=25)return;existing.quantity+=1;}
     else {
       const variantPrice=numericPrice(variant.price),fallbackPrice=numericPrice(product.price);
       state.cart.push({productId,variantId,title:productTitle(product),variantLabel:variantLabel(variant),image:productImage(product),price:variantPrice??fallbackPrice,quantity:1});
@@ -193,6 +193,7 @@
     items.innerHTML=state.cart.map((line,index)=>`<div class="cart-line"><img src="${escapeHtml(line.image)}" alt=""><div><strong>${escapeHtml(line.title)}</strong><span>${escapeHtml(line.variantLabel)} · Qty ${Number(line.quantity)||1}</span></div><button class="cart-remove" type="button" data-remove-cart="${index}" aria-label="Remove ${escapeHtml(line.title)}">×</button></div>`).join('');
     items.querySelectorAll('[data-remove-cart]').forEach(button=>button.addEventListener('click',()=>removeCartLine(Number(button.dataset.removeCart))));
     const hasItems=state.cart.length>0;empty.hidden=hasItems;summary.hidden=!hasItems;
+    const checkout=$('checkoutButton');if(checkout){checkout.disabled=!hasItems||!state.checkoutEnabled||state.busy||state.paymentPending;checkout.textContent=state.paymentPending?'Payment verification pending':state.busy?'Contacting Commerce…':!state.checkoutEnabled?'Checkout handoff pending':state.quote?'Continue to secure payment':'Review checkout';}
     if(!hasItems){subtotal.textContent='—';return;}
     const allPriced=state.cart.every(line=>numericPrice(line.price)!==null);
     subtotal.textContent=allPriced?money(state.cart.reduce((sum,line)=>sum+numericPrice(line.price)*Number(line.quantity||1),0)):'Verified at checkout';
@@ -201,7 +202,83 @@
   function openCart(){const drawer=$('cartDrawer');if(drawer){drawer.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}}
   function closeCart(){const drawer=$('cartDrawer');if(drawer){drawer.setAttribute('aria-hidden','true');document.body.style.overflow='';}}
 
+  const API_ORIGIN='https://api.aerovista.us';
+  const STORE_ID='time-circuit';
+  function canonicalItems(){
+    if(!state.catalogVersion||state.currency!=='USD'||state.cart.length<1||state.cart.length>50)throw new Error('Invalid or unavailable cart.');
+    return state.cart.map((line,index)=>{
+      const product=state.products.find(p=>p.id===line.productId);
+      const variant=product?.variants?.find(v=>v.id===line.variantId);
+      if(!variant||!Number.isInteger(line.quantity)||line.quantity<1||line.quantity>25)throw new Error('A bag item is no longer available. Remove it and select it again.');
+      return {lineId:'line_'+(index+1),productId:line.productId,variantId:line.variantId,quantity:line.quantity};
+    });
+  }
+  async function commerce(path,body,key){
+    const headers={'Content-Type':'application/json'};
+    if(key)headers['Idempotency-Key']=key;
+    const response=await fetch(API_ORIGIN+path,{method:'POST',headers,body:JSON.stringify(body),credentials:'omit',redirect:'error',signal:AbortSignal.timeout(45000)});
+    if(!response.ok){if(response.status===409){state.quote=null;state.key=null;throw new Error('The quote changed or expired. Review your bag again.');}throw new Error('Commerce is unavailable or rejected the cart. Your bag is retained.');}
+    return response.json();
+  }
+  function quoteTotal(quote){
+    const total=quote?.totals?.total;
+    if(!Number.isSafeInteger(total?.amount)||total.amount<0||total.currency!=='USD')throw new Error('Invalid Commerce total.');
+    return money(total.amount/100,'USD');
+  }
+  async function checkout(){
+    if(!state.checkoutEnabled||state.busy||state.paymentPending)return;
+    const status=$('checkoutStatus');
+    const show=message=>{if(status)status.textContent=message;};
+    state.busy=true;renderCart();
+    const snapshot=JSON.stringify(state.cart);
+    try{
+      const items=canonicalItems();
+      if(!state.quote||Date.parse(state.quote.expiresAt)<=Date.now()){
+        state.quote=null;state.key=null;
+        const quote=await commerce('/api/time-circuit/cart/quote',{storeId:STORE_ID,currency:'USD',catalogVersion:state.catalogVersion,items});
+        if(snapshot!==JSON.stringify(state.cart))throw new Error('Your bag changed. Review checkout again.');
+        if(quote.storeId!==STORE_ID||quote.currency!=='USD'||quote.catalogVersion!==state.catalogVersion||quote.checkoutEligible!==true||typeof quote.quoteId!=='string'||!Number.isFinite(Date.parse(quote.expiresAt))||Date.parse(quote.expiresAt)<=Date.now()||!Array.isArray(quote.items)||quote.items.length!==items.length||!items.every(item=>quote.items.some(q=>q.lineId===item.lineId&&q.productId===item.productId&&q.variantId===item.variantId&&q.quantity===item.quantity&&q.availability==='available')))throw new Error('Commerce could not verify all bag items. Refresh the catalog and try again.');
+        const total=quoteTotal(quote);
+        state.quote=quote;state.key=crypto.randomUUID();
+        show('Commerce quote: '+total+'. '+(quote.shippingStatus==='final'&&quote.taxStatus==='final'?'Shipping and tax included.':'Shipping and tax may change at secure checkout.')+' Review this amount, then continue to payment.');
+        return;
+      }
+      const quote=state.quote;
+      const base='https://time-circuit.aerovista.us/';
+      const session=await commerce('/api/time-circuit/checkout/session',{storeId:STORE_ID,quoteId:quote.quoteId,successUrl:base+'?checkout=returned',cancelUrl:base+'?checkout=cancelled'},state.key);
+      if(snapshot!==JSON.stringify(state.cart))throw new Error('Your bag changed. Review checkout again.');
+      const url=new URL(session.checkoutUrl);
+      if(session.storeId!==STORE_ID||session.quoteId!==quote.quoteId||session.status!=='created'||typeof session.sessionId!=='string'||!Number.isFinite(Date.parse(session.expiresAt))||Date.parse(session.expiresAt)<=Date.now()||url.protocol!=='https:'||url.username||url.password||url.port||!['square.link','checkout.square.site','checkout.squareupsandbox.com','squareup.com'].includes(url.hostname))throw new Error('Payment destination could not be verified.');
+      show('Opening secure payment. Your bag remains saved until payment is verified.');
+      try{localStorage.setItem('tc_pending_'+session.sessionId,snapshot);}catch{}
+      window.location.assign(url.href);
+    }catch(error){show(error.message||'Checkout unavailable. Your bag is saved.');}
+    finally{state.busy=false;renderCart();}
+  }
+
+  async function checkReturn(statusElement){
+    const params=new URLSearchParams(window.location.search), returned=params.get('checkout'), ref=params.get('checkout_ref');
+    if(returned==='cancelled'){openCart();if(statusElement)statusElement.textContent='Checkout cancelled. Your bag is retained.';return;}
+    if(returned!=='returned')return;
+    const status=$('checkoutStatus');
+    const show=message=>{if(statusElement)statusElement.textContent=message;if(status)status.textContent=message;};
+    if(!/^tc_[a-f0-9]{32}$/.test(ref||'')){show('Payment could not be verified. Retain your receipt.');return;}
+    state.paymentPending=true;renderCart();
+    show('Verifying your payment with Commerce…');
+    try{
+      const response=await fetch(API_ORIGIN+'/api/time-circuit/checkout/status/'+ref,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(30000)});
+      if(!response.ok)throw new Error('verification unavailable');
+      const result=await response.json();
+      if(result.status==='confirmed'){
+        state.paymentPending=false;
+        try{const pending=localStorage.getItem('tc_pending_'+ref);if(pending&&pending===JSON.stringify(state.cart)){state.cart=[];saveCart();}localStorage.removeItem('tc_pending_'+ref);}catch{}
+        renderCart();show('Payment confirmed. Square will email your receipt. Your order will proceed to fulfillment.');
+      }else show('Payment is not yet confirmed. Your bag is retained. Refresh this page to check again; do not pay twice.');
+    }catch{show('Payment verification is temporarily unavailable. Retain your receipt and refresh this page; do not pay twice.');}
+  }
+
   function bindCart(){
+    $('checkoutButton')?.addEventListener('click',checkout);
     $('bagButton')?.addEventListener('click',openCart);$('cartClose')?.addEventListener('click',closeCart);$('cartScrim')?.addEventListener('click',closeCart);
     document.addEventListener('keydown',event=>{if(event.key==='Escape')closeCart();});
   }
@@ -217,10 +294,16 @@
       if(hasProviderIdentity(payload))throw new Error('provider identity rejected from browser manifest');
       const allProducts=catalogProducts(payload),products=allProducts.filter(product=>isFuturePastHoodie(product)&&hasCanonicalIdentity(product)),rejected=allProducts.length-products.length;
       state.currency=String(payload.currency||'USD');state.products=products;
+      state.catalogVersion=typeof payload.catalogVersion==='string'&&payload.catalogVersion?payload.catalogVersion:null;
+      state.checkoutEnabled=false;
+      if(payload.checkoutEnabled===true&&payload.commerceStoreId==='time-circuit'&&!!state.catalogVersion&&state.currency==='USD'&&products.length>0){try{const health=await fetch(API_ORIGIN+'/api/time-circuit/health',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(7000)});const h=await health.json();state.checkoutEnabled=health.ok&&h.checkoutEnabled===true&&h.storeId===STORE_ID&&h.catalogVersion===state.catalogVersion;}catch{}}
+
+      renderCart();
       if(!products.length){if(status)status.textContent="Future's Past designs ready · canonical hoodie manifest pending";return;}
       renderLive();
       const version=payload.catalogVersion?` · ${payload.catalogVersion}`:'',rejectedNote=rejected?` · ${rejected} out-of-scope rejected`:'';
-      if(status)status.textContent=`${products.length} canonical hoodie${products.length===1?'':'s'} loaded${version}${rejectedNote} · bag ready · checkout gated`;
+      if(status)status.textContent=`${products.length} canonical hoodie${products.length===1?'':'s'} loaded${version}${rejectedNote} · bag ready · ${state.checkoutEnabled?'checkout available':'checkout gated'}`;
+      await checkReturn(status);
     }catch(error){
       console.info("Future's Past manifest unavailable; preview-only safety mode.",error);
       if(status)status.textContent="Future's Past preview-only · canonical manifest unavailable";

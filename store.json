@@ -1,16 +1,347 @@
 {
   "schemaVersion": 1,
   "destinationId": "time-circuit",
-  "title": "Future's Past Hoodies",
-  "catalogVersion": null,
-  "generatedAt": null,
+  "commerceStoreId": "time-circuit",
+  "catalogVersion": "2026-12-11T23:59:00Z",
   "currency": "USD",
+  "checkoutEnabled": true,
+  "products": [
+    {
+      "id": "avp_c8fb4550893f443f994d759320e61bee",
+      "name": "Future's Past — Eighty-Eight Rebel Hoodie",
+      "category": "hoodies",
+      "collection": "Future's Past",
+      "description": "Future's Past hoodie // Time Circuit capsule",
+      "image": "./images/products/marty.png",
+      "variants": [
+        {
+          "id": "avv_326d5cf443b4402d8f6c8a12c4155448",
+          "name": "S",
+          "size": "S",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_4d17b026d0e94385b6c3da4b5a221bbb",
+          "name": "M",
+          "size": "M",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_94a1da0afee444e58674a4232c06d970",
+          "name": "L",
+          "size": "L",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_75a3839d367a4f4db4f03a088f6b9bee",
+          "name": "XL",
+          "size": "XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_4f4f0d303cf64b818701a3be92ba31ec",
+          "name": "2XL",
+          "size": "2XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_ef5630788974414ca831e70853849ae3",
+          "name": "3XL",
+          "size": "3XL",
+          "color": "Black",
+          "price": 50.99
+        },
+        {
+          "id": "avv_c845a10479de404ab90239cc93ad0ed1",
+          "name": "4XL",
+          "size": "4XL",
+          "color": "Black",
+          "price": 52.99
+        },
+        {
+          "id": "avv_47b8ad0aa02f4eaaba3bcebf97814f62",
+          "name": "5XL",
+          "size": "5XL",
+          "color": "Black",
+          "price": 54.99
+        }
+      ]
+    },
+    {
+      "id": "avp_52448bdde58f457183d8349a4a107f2f",
+      "name": "Future's Past — Full Cab Bruiser Hoodie",
+      "category": "hoodies",
+      "collection": "Future's Past",
+      "description": "Future's Past hoodie // Time Circuit capsule",
+      "image": "./images/products/biff.png",
+      "variants": [
+        {
+          "id": "avv_1e7fa4685fc246358a86822c6334f686",
+          "name": "S",
+          "size": "S",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_d9d5c7ae28e04f4289031df44e278e12",
+          "name": "M",
+          "size": "M",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_520fd8a4ee0c42ebb8ca724434999b1c",
+          "name": "L",
+          "size": "L",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_80fe0eeb6595408eb75194cbf16ade80",
+          "name": "XL",
+          "size": "XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_66ea96fb37004d10baa2a486b7c45062",
+          "name": "2XL",
+          "size": "2XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_bfe00312638a492aa0f49f9a03315ee6",
+          "name": "3XL",
+          "size": "3XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_d5d5a63966324c7a99b90ec4c04e3392",
+          "name": "4XL",
+          "size": "4XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_42ac2bd52dcb4c1691abab3be70ce5e0",
+          "name": "5XL",
+          "size": "5XL",
+          "color": "Black",
+          "price": 48.99
+        }
+      ]
+    },
+    {
+      "id": "avp_c96e26288fea4518bcd71891c3b044a7",
+      "name": "Future's Past — Flux Professor Hoodie",
+      "category": "hoodies",
+      "collection": "Future's Past",
+      "description": "Future's Past hoodie // Time Circuit capsule",
+      "image": "./images/products/flux.png",
+      "variants": [
+        {
+          "id": "avv_5b74bae379284e7c8685654a737ba2c2",
+          "name": "S",
+          "size": "S",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_3f21d29a7e454e5295cc8933bc3e2332",
+          "name": "M",
+          "size": "M",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_fa6fca0d92304b5a8ad1c157cf58a481",
+          "name": "L",
+          "size": "L",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_c927118dfcc946a793fa233e6bdb46d2",
+          "name": "XL",
+          "size": "XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_553921661e6c4da990c04375ee402144",
+          "name": "2XL",
+          "size": "2XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_0a74c4c891bc44f49e13bc68e0c9128f",
+          "name": "3XL",
+          "size": "3XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_3f079df3c5704a289512429febb72a15",
+          "name": "4XL",
+          "size": "4XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_66955dd646784ceabc96cf27a4cf9bfd",
+          "name": "5XL",
+          "size": "5XL",
+          "color": "Black",
+          "price": 48.99
+        }
+      ]
+    },
+    {
+      "id": "avp_a5b527c86acc49699e6be7d2def8e737",
+      "name": "Future's Past — Paradox Queen Hoodie",
+      "category": "hoodies",
+      "collection": "Future's Past",
+      "description": "Future's Past hoodie // Time Circuit capsule",
+      "image": "./images/products/paradox.png",
+      "variants": [
+        {
+          "id": "avv_9f5c62e5384f4b06bf6cf43fe6d59bb1",
+          "name": "S",
+          "size": "S",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_a931de7087334ed7a8e4d9e12cd9fe0f",
+          "name": "M",
+          "size": "M",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_5945ac135dd94accb1f221a40c3b8a3d",
+          "name": "L",
+          "size": "L",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_5eb21ca6b40040339d44773eee2ae13d",
+          "name": "XL",
+          "size": "XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_b66b661626c44d34bb75c4d19df4121e",
+          "name": "2XL",
+          "size": "2XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_9f6efb2c236443f9bee8ab0edf4f7d82",
+          "name": "3XL",
+          "size": "3XL",
+          "color": "Black",
+          "price": 50.99
+        },
+        {
+          "id": "avv_01307dfc7631441cb368089a4dd4bcb1",
+          "name": "4XL",
+          "size": "4XL",
+          "color": "Black",
+          "price": 52.99
+        },
+        {
+          "id": "avv_c0ca47537e1f4f7ab43a47bda3905e30",
+          "name": "5XL",
+          "size": "5XL",
+          "color": "Black",
+          "price": 54.99
+        }
+      ]
+    },
+    {
+      "id": "avp_1b4188287b7b4e67b3aa56f2d2a42723",
+      "name": "Future's Past — Circuit Professor Hoodie",
+      "category": "hoodies",
+      "collection": "Future's Past",
+      "description": "Future's Past hoodie // Time Circuit capsule",
+      "image": "./images/products/doc.png",
+      "variants": [
+        {
+          "id": "avv_97a1def7a71b4508bbbd1e7e43f2bc98",
+          "name": "S",
+          "size": "S",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_0fdafec7b99243959d50350be2e1d096",
+          "name": "M",
+          "size": "M",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_75ad7abf0a4a4ea582b828904e1102d0",
+          "name": "L",
+          "size": "L",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_23d2ada0eca24d1f82a774296f1dfd82",
+          "name": "XL",
+          "size": "XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_d7bc3f2b00f1466d9a96a28a46754b58",
+          "name": "2XL",
+          "size": "2XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_6646a1dab9d643ecad799374dbf64f8e",
+          "name": "3XL",
+          "size": "3XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_d0d3e39b8cd64efea8b72cf5d46776d2",
+          "name": "4XL",
+          "size": "4XL",
+          "color": "Black",
+          "price": 48.99
+        },
+        {
+          "id": "avv_4c2da2142c2a4c73985670751d6170d6",
+          "name": "5XL",
+          "size": "5XL",
+          "color": "Black",
+          "price": 48.99
+        }
+      ]
+    }
+  ],
   "policy": {
     "collectionMustMatch": "Future's Past",
     "productTypeMustContain": "hoodie",
     "canonicalProductIdsOnly": true,
     "canonicalVariantIdsOnly": true,
     "denyNonMatchingProducts": true
-  },
-  "products": []
+  }
 }
