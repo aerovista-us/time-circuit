@@ -82,7 +82,7 @@
     return parts.join(' / ')||'Standard';
   }
 
-  function productTitle(product){return product.presentation?.title||product.name||product.title||"Future's Past Hoodie";}
+  function productTitle(product){return (product.presentation?.title||product.name||product.title||"Future's Past Hoodie").replace(/^Future's Past\s*[—–-]\s*/i,'');}
   function productDescription(product){return product.presentation?.description||product.description||"Future's Past hoodie // Time Circuit capsule";}
 
   function productImages(product){
@@ -144,9 +144,9 @@
       return `<article class="product-card live" data-product-index="${index}">
         ${galleryMarkup(productImages(product),title)}
         <div class="product-info">
-          <div class="product-top"><div><p class="eyebrow">FUTURE'S PAST / CANONICAL</p><h2>${escapeHtml(title)}</h2></div><p class="price">${escapeHtml(productPrice(product))}</p></div>
+          <div class="product-top"><div><p class="eyebrow">FUTURE'S PAST / HOODIE</p><h2>${escapeHtml(title)}</h2></div><p class="price">${escapeHtml(productPrice(product))}</p></div>
           <p>${escapeHtml(productDescription(product))}</p>
-          <label class="variant-picker"><span>Variant</span><select data-variant-select aria-label="Choose ${escapeHtml(title)} variant">${variants.map((variant,variantIndex)=>`<option value="${variantIndex}">${escapeHtml(variantLabel(variant))}${numericPrice(variant.price)!==null?` — ${escapeHtml(money(variant.price)||'')}`:''}</option>`).join('')}</select></label>
+          <label class="variant-picker"><span>Size</span><select data-variant-select aria-label="Choose ${escapeHtml(title)} variant">${variants.map((variant,variantIndex)=>`<option value="${variantIndex}">${escapeHtml(variantLabel(variant))}${numericPrice(variant.price)!==null?` — ${escapeHtml(money(variant.price)||'')}`:''}</option>`).join('')}</select></label>
           <button class="product-action" type="button" data-add-to-bag>Add to Bag</button>
         </div>
       </article>`;
@@ -161,7 +161,7 @@
         addToBag(product,variant);
       });
     });
-    const count=$('futurePastCount');if(count)count.textContent=`${String(state.products.length).padStart(2,'0')} LIVE`;
+    const count=$('futurePastCount');if(count)count.textContent=`${state.products.length} DESIGNS`;
   }
 
   function loadCart(){
@@ -171,7 +171,7 @@
     }catch{state.cart=[];}
   }
 
-  function saveCart(){state.quote=null;state.key=null;const status=$('checkoutStatus');if(status)status.textContent=state.checkoutEnabled?'Review your updated bag to obtain a new Commerce quote.':'NXCore Commerce remains the price and checkout authority.';try{localStorage.setItem(CART_KEY,JSON.stringify(state.cart));}catch{}renderCart();}
+  function saveCart(){state.quote=null;state.key=null;const status=$('checkoutStatus');if(status)status.textContent=state.checkoutEnabled?'Review your updated bag to obtain a new Commerce quote.':'Checkout availability is being verified. Your bag is saved.';try{localStorage.setItem(CART_KEY,JSON.stringify(state.cart));}catch{}renderCart();}
 
   function addToBag(product,variant){
     const productId=String(product.id||''),variantId=String(variant.id||'');
@@ -193,7 +193,7 @@
     items.innerHTML=state.cart.map((line,index)=>`<div class="cart-line"><img src="${escapeHtml(line.image)}" alt=""><div><strong>${escapeHtml(line.title)}</strong><span>${escapeHtml(line.variantLabel)} · Qty ${Number(line.quantity)||1}</span></div><button class="cart-remove" type="button" data-remove-cart="${index}" aria-label="Remove ${escapeHtml(line.title)}">×</button></div>`).join('');
     items.querySelectorAll('[data-remove-cart]').forEach(button=>button.addEventListener('click',()=>removeCartLine(Number(button.dataset.removeCart))));
     const hasItems=state.cart.length>0;empty.hidden=hasItems;summary.hidden=!hasItems;
-    const checkout=$('checkoutButton');if(checkout){checkout.disabled=!hasItems||!state.checkoutEnabled||state.busy||state.paymentPending;checkout.textContent=state.paymentPending?'Payment verification pending':state.busy?'Contacting Commerce…':!state.checkoutEnabled?'Checkout handoff pending':state.quote?'Continue to secure payment':'Review checkout';}
+    const checkout=$('checkoutButton');if(checkout){checkout.disabled=!hasItems||!state.checkoutEnabled||state.busy||state.paymentPending;checkout.textContent=state.paymentPending?'Payment verification pending':state.busy?'Contacting Commerce…':!state.checkoutEnabled?'Checkout temporarily unavailable':state.quote?'Continue to secure payment':'Review checkout';}
     if(!hasItems){subtotal.textContent='—';return;}
     const allPriced=state.cart.every(line=>numericPrice(line.price)!==null);
     subtotal.textContent=allPriced?money(state.cart.reduce((sum,line)=>sum+numericPrice(line.price)*Number(line.quantity||1),0)):'Verified at checkout';
@@ -263,7 +263,7 @@
     const status=$('checkoutStatus');
     const show=message=>{if(statusElement)statusElement.textContent=message;if(status)status.textContent=message;};
     if(!/^tc_[a-f0-9]{32}$/.test(ref||'')){show('Payment could not be verified. Retain your receipt.');return;}
-    state.paymentPending=true;renderCart();
+    state.paymentPending=true;openCart();renderCart();
     show('Verifying your payment with Commerce…');
     try{
       const response=await fetch(API_ORIGIN+'/api/time-circuit/checkout/status/'+ref,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(30000)});
@@ -279,6 +279,7 @@
 
   function bindCart(){
     $('checkoutButton')?.addEventListener('click',checkout);
+    $('browseFromBag')?.addEventListener('click',()=>{closeCart();document.querySelector('[data-view="store"]')?.click();});
     $('bagButton')?.addEventListener('click',openCart);$('cartClose')?.addEventListener('click',closeCart);$('cartScrim')?.addEventListener('click',closeCart);
     document.addEventListener('keydown',event=>{if(event.key==='Escape')closeCart();});
   }
@@ -286,7 +287,7 @@
   async function sync(){
     injectGalleryStyles();
     const status=$('futurePastStoreStatus');renderPreview();loadCart();renderCart();bindCart();
-    if(status)status.textContent="Future's Past preview loaded · checking Time Circuit manifest";
+    if(status)status.textContent='Checking current collection availability…';
     try{
       const response=await fetch(MANIFEST_URL,{cache:'no-store'});if(!response.ok)throw new Error(`manifest ${response.status}`);
       const payload=await response.json();
@@ -299,14 +300,14 @@
       if(payload.checkoutEnabled===true&&payload.commerceStoreId==='time-circuit'&&!!state.catalogVersion&&state.currency==='USD'&&products.length>0){try{const health=await fetch(API_ORIGIN+'/api/time-circuit/health',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(7000)});const h=await health.json();state.checkoutEnabled=health.ok&&h.checkoutEnabled===true&&h.storeId===STORE_ID&&h.catalogVersion===state.catalogVersion;}catch{}}
 
       renderCart();
-      if(!products.length){if(status)status.textContent="Future's Past designs ready · canonical hoodie manifest pending";return;}
+      if(!products.length){if(status)status.textContent='Collection preview · shopping temporarily unavailable';return;}
       renderLive();
       const version=payload.catalogVersion?` · ${payload.catalogVersion}`:'',rejectedNote=rejected?` · ${rejected} out-of-scope rejected`:'';
-      if(status)status.textContent=`${products.length} canonical hoodie${products.length===1?'':'s'} loaded${version}${rejectedNote} · bag ready · ${state.checkoutEnabled?'checkout available':'checkout gated'}`;
+      if(status)status.textContent=state.checkoutEnabled?`${products.length} designs available · Secure checkout ready`:'Collection available to browse · Checkout temporarily unavailable';
       await checkReturn(status);
     }catch(error){
       console.info("Future's Past manifest unavailable; preview-only safety mode.",error);
-      if(status)status.textContent="Future's Past preview-only · canonical manifest unavailable";
+      if(status)status.textContent='Collection preview · shopping temporarily unavailable';
     }
   }
 
