@@ -1,0 +1,30 @@
+/* Original vector scenery: separate far, mid and near planes. */
+#circuitTransition :is(.world-mid,.world-fore,.world-portal){position:absolute;inset:0;pointer-events:none;opacity:0;background-size:cover;background-position:center}
+#circuitTransition .world-mid{z-index:0}
+#circuitTransition .world-fore{z-index:0}
+#circuitTransition .world-portal{z-index:2;background:radial-gradient(ellipse at 50% 48%,transparent 12%,#a5eeff99 15%,#ab85f144 20%,transparent 40%);transform-origin:50% 48%}
+#circuitTransition[data-stage="arrived"] .world-mid{opacity:.82;animation:world-mid 18s ease-in-out infinite alternate}
+#circuitTransition[data-stage="arrived"] .world-fore{opacity:.92;animation:world-fore 12s ease-in-out infinite alternate}
+#circuitTransition[data-stage="arrived"] .world-portal{animation:world-open 1.35s cubic-bezier(.18,.7,.25,1) both}
+#circuitTransition[data-stage="arrived"] .jump-message{grid-template-columns:minmax(0,1fr) auto auto;width:min(88%,540px)}
+#circuitTransition[data-stage="arrived"] .jump-message>:not(button){grid-column:1/-1}
+#circuitTransition[data-stage="arrived"] .cinematic-quality{min-width:44px}
+#circuitTransition[data-stage="arrived"] #jumpReturn{min-width:0}
+#circuitTransition[data-quality="eco"] :is(.world-mid,.world-fore){animation:none;transform:none}
+@keyframes world-mid{from{transform:translateX(-1%) scale(1.035)}to{transform:translateX(1%) scale(1.07)}}
+@keyframes world-fore{from{transform:translateX(1.2%) scale(1.07)}to{transform:translateX(-1.2%) scale(1.12)}}
+@keyframes world-open{0%{opacity:.8;transform:scale(.45)}100%{opacity:0;transform:scale(3.6)}}
+#originEncounter .origin-scene{min-height:260px;aspect-ratio:4/3}
+#originEncounter .origin-scene svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+#originEncounter .origin-operator{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:76%;height:96%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 12px #71dccb60);animation:operator-reveal 1.1s ease-out both}
+@keyframes operator-reveal{from{opacity:.15}to{opacity:1}}
+@media(min-width:1400px) and (min-height:650px){#immersiveScreen.immersive-active #circuitTransition[data-stage="arrived"] .jump-message{width:min(80%,760px)}}
+@media(max-width:420px){#circuitTransition[data-stage="arrived"] .jump-message{width:94%;column-gap:4px}#circuitTransition[data-stage="arrived"] .cinematic-quality{padding:5px;font-size:9px}#circuitTransition[data-stage="arrived"] #jumpReturn{font-size:11px;padding:5px}#originEncounter .origin-scene{min-height:180px}}
+@media(prefers-reduced-motion:reduce){#circuitTransition :is(.world-mid,.world-fore,.world-portal),#originEncounter .origin-operator{animation:none!important;transform:none!important}#circuitTransition .world-portal{display:none}#originEncounter .origin-operator{transform:translateX(-50%)!important}}
+
+/* Freeze covered or offscreen effects; retain layout and readable controls. */
+#circuitTransition.cinematic-suspended *{animation-play-state:paused!important}
+@media(max-width:420px){
+ #circuitTransition[data-stage="arrived"] .cinematic-quality{font-size:10px}
+ #circuitTransition[data-stage="arrived"] #jumpReturn{min-height:44px}
+}

@@ -274,26 +274,27 @@
     viz.style.setProperty('--tc-energy',visualEnergy.toFixed(3));
     viz.style.setProperty('--tc-beat',beatPulse.toFixed(3));
 
-    if(scene==='spectrum'){
+    const covered=viz.classList.contains('transition-arrived');
+    if(!covered&&scene==='spectrum'){
       columns.forEach((bar,i)=>{
         const target=playing&&analyser?Math.pow(logSpectrumValue(i/(columns.length-1),analyser),.85):0;
         columnLevels[i]=smooth(columnLevels[i],target,.45,.17);
         const height=2+columnLevels[i]*205;
         bar.setAttribute('height',height.toFixed(1));bar.setAttribute('y',(322-height).toFixed(1));
       });
-    }else if(scene==='waveform'){
+    }else if(!covered&&scene==='waveform'){
       studioWave.setAttribute('d',playing&&localTime?waveformPath(210,reducedMotion.matches?65:105):'M 0 210 L 1000 210');
     }
-    if(scene==='flux' && spectrumPath && analyser) spectrumPath.setAttribute('d',spectrumLine(analyser));
-    if(scene==='flux' && ghostA && localTime) ghostA.setAttribute('d',waveformPath(292,38+visualEnergy*56,.5));
-    if(scene==='flux' && ghostB && localTime) ghostB.setAttribute('d',waveformPath(292,26+visualEnergy*40,2.1));
+    if(!covered&&scene==='flux' && spectrumPath && analyser) spectrumPath.setAttribute('d',spectrumLine(analyser));
+    if(!covered&&scene==='flux' && ghostA && localTime) ghostA.setAttribute('d',waveformPath(292,38+visualEnergy*56,.5));
+    if(!covered&&scene==='flux' && ghostB && localTime) ghostB.setAttribute('d',waveformPath(292,26+visualEnergy*40,2.1));
 
     const outerR=82+visualEnergy*34+beatPulse*18;
     const innerR=48+midSmooth*24+beatPulse*9;
-    if(pulseOuter){pulseOuter.setAttribute('r',outerR.toFixed(1));pulseOuter.setAttribute('opacity',(.25+visualEnergy*.58+beatPulse*.15).toFixed(2));}
-    if(pulseInner){pulseInner.setAttribute('r',innerR.toFixed(1));pulseInner.setAttribute('opacity',(.30+midSmooth*.55).toFixed(2));}
-    if(orbitA && !reducedMotion.matches) orbitA.setAttribute('transform',`rotate(${(now*.012)%360} 500 180)`);
-    if(orbitB && !reducedMotion.matches) orbitB.setAttribute('transform',`rotate(${(-now*.007)%360} 500 180)`);
+    if(!covered&&pulseOuter){pulseOuter.setAttribute('r',outerR.toFixed(1));pulseOuter.setAttribute('opacity',(.25+visualEnergy*.58+beatPulse*.15).toFixed(2));}
+    if(!covered&&pulseInner){pulseInner.setAttribute('r',innerR.toFixed(1));pulseInner.setAttribute('opacity',(.30+midSmooth*.55).toFixed(2));}
+    if(!covered&&orbitA && !reducedMotion.matches) orbitA.setAttribute('transform',`rotate(${(now*.012)%360} 500 180)`);
+    if(!covered&&orbitB && !reducedMotion.matches) orbitB.setAttribute('transform',`rotate(${(-now*.007)%360} 500 180)`);
 
     const bassPct=Math.round(clamp(lowSmooth*1.55)*100);
     const midPct=Math.round(clamp(midSmooth*1.75)*100);

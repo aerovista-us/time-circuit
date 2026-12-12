@@ -183,7 +183,7 @@
 
   let legacyFrame=-Infinity;
   function animate(now=0){
-    requestAnimationFrame(animate);if(!analyser||document.hidden||audio.paused||$('viz').dataset.scene!=='flux'||!$('view-listen').classList.contains('active')||now-legacyFrame<32)return;
+    requestAnimationFrame(animate);if(!analyser||document.hidden||audio.paused||$('viz').classList.contains('transition-arrived')||$('viz').dataset.scene!=='flux'||!$('view-listen').classList.contains('active')||now-legacyFrame<32)return;
     legacyFrame=now;analyser.getByteTimeDomainData(data);analyser.getByteFrequencyData(freq);let low=0,mid=0,high=0;const n=freq.length;
     for(let i=0;i<n;i++){const v=freq[i]/255;if(i<n*.12)low+=v;else if(i<n*.45)mid+=v;else high+=v;}low/=n*.12;mid/=n*.33;high/=n*.55;const intensity=clamp(low*1.2+mid*.9+high*.6,0,1);
     let d='M0 300';const points=64;for(let i=0;i<points;i++){const idx=Math.floor((i/(points-1))*(data.length-1));const t=(data[idx]-128)/128;const x=(i/(points-1))*1000;const y=300+t*(40+intensity*55);d+=` L ${x.toFixed(1)} ${y.toFixed(1)}`;}wave.setAttribute('d',d);

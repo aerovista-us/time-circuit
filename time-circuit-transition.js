@@ -35,6 +35,7 @@
     // Original vector scenery, no external media and no additional audio.
     layer.innerHTML='<svg class="transition-art" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="jumpSky" x2="0" y2="1"><stop stop-color="#080c26"/><stop offset=".67" stop-color="#552051"/><stop offset="1" stop-color="#f1846b"/></linearGradient><linearGradient id="jumpSun" x2="0" y2="1"><stop stop-color="#ffd88d"/><stop offset="1" stop-color="#f75b91"/></linearGradient><radialGradient id="jumpTunnel"><stop stop-color="#8ce6f1"/><stop offset=".14" stop-color="#3a4177"/><stop offset=".55" stop-color="#251738"/><stop offset="1" stop-color="#08091b"/></radialGradient></defs><g class="jump-charge"><circle cx="500" cy="190" r="105" fill="none" stroke="#89eaff" stroke-width="2" stroke-dasharray="12 9"/><path d="M500 77 L376 275 H624Z M352 93 L430 147 L402 166 L462 204 M652 95 L586 145 L611 164 L547 216" fill="none" stroke="#9ad8ff" stroke-width="4" stroke-linejoin="round"/></g><g class="jump-tunnel"><rect width="1000" height="420" fill="url(#jumpTunnel)"/><g class="jump-rings" fill="none" stroke-width="3"></g></g><g class="jump-arrival"><rect width="1000" height="420" fill="url(#jumpSky)"/><circle cx="500" cy="164" r="112" fill="url(#jumpSun)"/><g stroke="#4c2454" stroke-width="5"><path d="M388 173 H612 M388 190 H612 M388 209 H612 M388 230 H612 M388 251 H612"/></g><g class="jump-buildings" fill="#111329" stroke="#b65ab7" stroke-width="1.3"></g><path d="M0 282 H1000 V420 H0Z" fill="#0c1026"/><g class="jump-grid" stroke="#a44db1" stroke-width="1.7" opacity=".65"></g><path d="M465 282 L200 420 H800 L535 282Z" fill="#171a31" stroke="#66d9ef" stroke-width="2"/><path class="jump-lane" d="M500 286 V420" stroke="#ffcfa3" stroke-width="3" stroke-dasharray="12 15"/><g class="jump-eq" stroke="#88e7ec" stroke-width="3"></g></g></svg><div class="jump-message"><span id="jumpStatus" role="status" aria-live="polite"></span><strong id="jumpTitle"></strong><span id="jumpSubtitle"></span><button type="button" id="jumpReturn" hidden>Return to circuit</button></div>';
     viz.appendChild(layer);
+    const cinematic=root.TimeCircuitCinematic?.mount(root,layer,viz,feed);
     const era=layer.querySelector('.jump-arrival').cloneNode(false);era.setAttribute('class','jump-arrival era-arrival');layer.querySelector('.transition-art').appendChild(era);
     const svgNS='http://www.w3.org/2000/svg';
     function element(tag,attrs,parent){const el=d.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));parent.appendChild(el);return el;}
@@ -48,7 +49,7 @@
     function render(s){
       const show=['charge','breach','arrived'].includes(s.phase);
       if(s.phase!==rendered){
-        const focusReturn=d.activeElement===back;
+        const focusReturn=layer.contains(d.activeElement);
         rendered=s.phase;layer.hidden=!show;layer.dataset.stage=s.phase;viz.classList.toggle('transition-arrived',s.phase==='arrived');
         back.hidden=s.phase!=='arrived';
         if(s.phase==='charge'){status.textContent='FLUX SYNCHRONIZING';title.textContent='Circuit charging';subtitle.textContent='Temporal resonance detected';}
@@ -58,11 +59,13 @@
           layer.dataset.destination=destination.id;
           root.TimeCircuitPassport?.arrive(destination.id);
           era.innerHTML=destination.id==='1985'?'':root.TimeCircuitDestinations.scenery(destination.id);
-          status.textContent='DESTINATION ACQUIRED';title.textContent=destination.title;subtitle.textContent=destination.subtitle;
+          status.textContent='DESTINATION LOCATED';title.textContent=destination.title;subtitle.textContent=destination.subtitle;
         }
         else{delete layer.dataset.destination;era.innerHTML='';status.textContent='';title.textContent='';subtitle.textContent='';if(focusReturn)d.getElementById('vizScene')?.focus({preventScroll:true});}
       }
-      if(show)layer.style.setProperty('--jump-charge',String(Math.min(1,Math.max(0,(s.beats-8)/8))));
+      const progress=Math.min(1,Math.max(0,(s.beats-8)/8));
+      if(show)layer.style.setProperty('--jump-charge',String(progress));
+      cinematic?.update(s.phase,layer.dataset.destination,progress);
     }
     function visible(){
       const r=viz.getBoundingClientRect();
