@@ -207,3 +207,15 @@
 }
 #immersiveScreen.immersive-active .viz{min-height:0!important;height:100%!important;aspect-ratio:auto!important}
 #immersiveScreen.immersive-active .viz-track-readout{display:grid}
+
+/* Keep keyboard-focused and scrolled controls clear of fixed chrome. */
+html{scroll-padding-top:146px}
+html:has(body.has-mini-player){scroll-padding-bottom:120px}
+.collection-summary,.flight-details>summary{scroll-margin-bottom:120px}
+@media(max-width:660px){
+ html{scroll-padding-top:112px}
+ .layout-lower .merch-edit[open]{display:grid;grid-template-columns:minmax(0,1fr)}
+ .layout-lower .merch-edit[open]>.collection-summary,.layout-lower .merch-edit[open] .cover,.layout-lower .merch-edit[open] .merch-edit-art{grid-column:1;grid-row:auto}
+ .flight-promotions .merch-feature h2{font-size:clamp(22px,6vw,25px)!important}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:1000px){html{scroll-padding-top:100px}}
