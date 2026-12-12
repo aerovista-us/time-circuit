@@ -35,3 +35,26 @@
 .passport-archive .archive-artifact{max-width:210px}
 #originEncounter .origin-scene svg{opacity:.72}
 @media(max-width:420px){#circuitTransition[data-stage="charge"] #jumpTitle,#circuitTransition[data-stage="breach"] #jumpTitle{font-size:20px;letter-spacing:0}}
+
+/* Quality control is revealed with arrival, never a pre-discovery hint. */
+#circuitTransition .cinematic-quality{pointer-events:auto;min-height:44px;padding:5px 11px;border:1px solid #9ec9d35c;border-radius:7px;background:#121c2bea;color:#d9edf3;font:700 11px ui-monospace,monospace;cursor:pointer}
+#circuitTransition .cinematic-quality[hidden]{display:none!important}
+#circuitTransition .cinematic-quality:focus-visible{outline:2px solid #ffce72;outline-offset:2px}
+#circuitTransition[data-stage="arrived"] .jump-message{grid-template-columns:1fr auto;column-gap:8px}
+#circuitTransition[data-stage="arrived"] .jump-message>:not(button){grid-column:1/-1}
+#circuitTransition[data-stage="arrived"] #jumpReturn{width:100%;font-size:14px}
+#circuitTransition[data-stage="arrived"] .cinematic-quality{white-space:nowrap}
+#circuitTransition[data-quality="eco"] .jump-rings,#circuitTransition[data-quality="eco"] .jump-lane,#circuitTransition[data-quality="eco"] .era-float,#circuitTransition[data-quality="eco"] .era-hologram,#circuitTransition[data-quality="eco"] .era-orbits{animation:none}
+#circuitTransition[data-stage="arrived"] .cinematic-background{background-position:center 45%}
+#circuitTransition[data-stage="arrived"][data-destination="1955"] .cinematic-background{background-position:center 43%}
+#circuitTransition[data-stage="arrived"][data-destination="3026"] .cinematic-background{background-position:center 33%}
+#circuitTransition[data-stage="arrived"][data-destination="lost"] .cinematic-background{filter:contrast(1.13)}
+@media(min-width:1400px) and (min-height:650px){
+ #immersiveScreen.immersive-active #circuitTransition .jump-message{left:50%;bottom:100px;width:min(72%,670px);padding:20px;gap:10px}
+ #immersiveScreen.immersive-active #circuitTransition #jumpTitle{font-size:clamp(44px,4.7vw,82px)}
+ #immersiveScreen.immersive-active #jumpStatus{font-size:15px;letter-spacing:.17em}
+ #immersiveScreen.immersive-active #jumpSubtitle{font-size:20px}
+ #immersiveScreen.immersive-active .cinematic-telemetry{font-size:14px;gap:8px}
+ #immersiveScreen.immersive-active #jumpReturn,#immersiveScreen.immersive-active .cinematic-quality{min-height:52px;font-size:17px}
+}
+@media(max-width:420px){#circuitTransition[data-stage="arrived"] .jump-message{width:91%;column-gap:5px}#circuitTransition[data-stage="arrived"] #jumpReturn{font-size:12px;padding:6px}#circuitTransition .cinematic-quality{padding:5px 7px;font-size:10px}}
