@@ -5,7 +5,7 @@
   else root.TimeCircuitTempo=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
-  const MIN_RATE=.5,MAX_RATE=2;
+  const MIN_RATE=.45,MAX_RATE=2;
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const positive=n=>Number.isFinite(n)&&n>0;
   function baseAt(profile,seconds){
@@ -51,7 +51,7 @@
       if(nodes.source)nodes.source.textContent=positive(s.sourceBpm)?'Source ≈ '+formatBpm(s.sourceBpm)+' BPM':'Source tempo unavailable';
       if(nodes.state)nodes.state.textContent=!pitch?'Pitch-safe tempo control unavailable in this browser':!positive(s.sourceBpm)?'Tempo estimate unavailable':s.limited?'Target outside pitch-safe speed range':target===null?'Native tempo · pitch preserved':'Target '+target+' BPM · pitch preserved';
       for(const el of [nodes.dial,nodes.input,nodes.minus,nodes.plus,nodes.eightyEight,nodes.reset])if(el)el.disabled=!pitch||!positive(s.sourceBpm);
-      if(nodes.dial){nodes.dial.min=String(bounds.min);nodes.dial.max=String(bounds.max);nodes.dial.value=String(clamp(value,bounds.min,bounds.max));nodes.dial.setAttribute('aria-valuetext',String(value)+' BPM');}
+      if(nodes.dial){nodes.dial.min=String(bounds.min);nodes.dial.max=String(bounds.max);nodes.dial.value=String(clamp(value,bounds.min,bounds.max));nodes.dial.setAttribute('aria-valuetext',nodes.dial.value+' BPM');}
       if(nodes.input&&!editing){nodes.input.min=String(bounds.min);nodes.input.max=String(bounds.max);nodes.input.value=positive(s.sourceBpm)?String(value):'';}
       if(nodes.eightyEight)nodes.eightyEight.disabled=!pitch||!positive(s.sourceBpm)||88<bounds.min||88>bounds.max;
       if(nodes.knob){const pos=clamp((value-bounds.min)/Math.max(1,bounds.max-bounds.min),0,1);nodes.knob.style.setProperty('--tempo-angle',(-135+pos*270)+'deg');}
@@ -80,6 +80,21 @@
       target=null;editing=false;try{audio.defaultPlaybackRate=1;}catch{}return apply();
     }
     nodes.dial?.addEventListener('input',e=>setTarget(e.target.value));
+    // Drag the rotary knob vertically or horizontally for coarse adjustment;
+    // the adjacent native slider and numeric input offer keyboard equivalents.
+    if(nodes.knob){
+      let drag=null;
+      nodes.knob.addEventListener('pointerdown',e=>{
+        if(e.button!==0||!pitch||!positive(nativeBpm()))return;
+        e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY,value:target??Math.round(snapshot().effectiveBpm)};
+        nodes.knob.setPointerCapture(e.pointerId);
+      });
+      nodes.knob.addEventListener('pointermove',e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        setTarget(drag.value+Math.round((e.clientX-drag.x+drag.y-e.clientY)/2));
+      });
+      for(const ev of ['pointerup','pointercancel','lostpointercapture'])nodes.knob.addEventListener(ev,()=>{drag=null;});
+    }
     nodes.input?.addEventListener('focus',()=>{editing=true;});
     nodes.input?.addEventListener('change',e=>{editing=false;setTarget(e.target.value);});
     nodes.input?.addEventListener('blur',()=>{editing=false;render();});
