@@ -83,3 +83,127 @@
  .cockpit-screen:not(.immersive-active){height:clamp(150px,calc(100dvh - 165px),300px);min-height:0;align-self:start}
  .cockpit-screen:not(.immersive-active) .viz{height:100%!important;min-height:0!important}
 }
+
+/* Flight Deck refinement: one header, one instrument surface, restrained chrome. */
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.cockpit{grid-template-columns:minmax(0,1fr) auto;gap:10px!important;padding:14px!important;border-radius:16px;background:linear-gradient(145deg,#191622,#100d17 55%,#0d101b)!important;box-shadow:0 18px 48px #0006!important}
+.flight-now{grid-column:1;align-self:center;justify-content:flex-start;gap:12px}
+.flight-now h1{font-size:clamp(20px,3.1vw,36px)}
+.flight-now .eyebrow{font-size:10px;letter-spacing:.10em}
+.flight-live-status{display:none}
+.cockpit-head{grid-column:2;align-self:center;padding:0;border:0;gap:0}
+.cockpit-head-actions{gap:6px}
+.cockpit-head .tracks-toggle,.cockpit-head .immersive-toggle{border-radius:8px;background:#1c1929}
+.cockpit-main{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 236px;gap:10px;min-height:0}
+.cockpit-screen .viz{min-height:340px!important;aspect-ratio:16/8!important;border-radius:11px;box-shadow:inset 0 0 38px rgb(var(--signal-b-rgb)/.09)!important}
+.cockpit-screen:not(.immersive-active) .viz-track-readout{display:none}
+.cockpit-screen .time-circuits{padding:7px 9px;font-size:10px;line-height:1.5;border-radius:8px}
+.cockpit-screen:not(.immersive-active) .viz-beat-lamp{left:12px;right:auto;top:12px;bottom:auto;transform:none}
+.cockpit-screen .viz-band-panel,.cockpit-screen .viz-energy-panel{border-radius:8px}
+.cockpit .controls{background:#12111c;border:1px solid #ffffff12;border-radius:10px;padding:8px;gap:6px!important}
+.cockpit .controls button{border-radius:7px!important;font-weight:750;min-height:44px}
+.cockpit .controls #btnPlay{min-width:96px}
+.tempo-circuit{border-radius:10px;background:linear-gradient(150deg,#211d2a,#12101a 70%);padding:10px;gap:6px}
+.tempo-clock{border:1px solid #684233;border-radius:7px;padding:9px 10px}
+.tempo-clock-value strong{font-size:clamp(31px,3vw,43px)}
+.tempo-dial-art{width:min(100%,170px)}
+.dial-bezel{stroke:#686677}.dial-disc{fill:#292632}.dial-inner{fill:#14131c}
+.tempo-controls{gap:5px}.tempo-controls label{font-size:11px}#tempoTarget{font-size:16px}#tempoReset{font-size:11px;min-height:40px}
+.tempo-state{color:#dcd4e3;font-size:11px}.tempo-note{font-size:10px}
+.cockpit-foot{grid-column:1/-1;padding-top:6px}
+.cockpit-foot .meta{font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.02em;color:#b6afc6}
+.flight-promotions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.flight-promotions .merch-feature,.flight-promotions .echostory-promo{min-height:0!important;border-radius:13px;box-shadow:0 10px 24px #0003;align-items:center;gap:12px;padding:14px}
+.flight-promotions .merch-feature{grid-template-columns:minmax(0,1.6fr) minmax(0,.9fr)}
+.flight-promotions .merch-feature-copy,.flight-promotions .merch-feature-art{padding:0!important}
+.flight-promotions .merch-feature h2{font-size:clamp(24px,3vw,34px)!important;line-height:1.08}.flight-promotions .merch-feature h2 br{display:none}
+.flight-promotions .merch-feature-art img{max-height:142px!important}
+.flight-promotions .merch-feature-art>span{display:none}
+.flight-promotions .echostory-promo{grid-template-columns:minmax(86px,.65fr) minmax(0,1.6fr)}
+.flight-promotions .echostory-promo-art img{max-width:150px;width:100%}
+.flight-promotions .echostory-promo-copy h2{font-size:clamp(23px,2.4vw,30px)}
+.flight-promotions .echostory-promo-copy .eyebrow{color:#ddbaa6!important}
+.flight-promotions .echostory-promo-copy>p:not(.eyebrow){font-size:13px;margin-bottom:10px}
+.flight-promotions .echostory-cta{font-size:12px;min-height:44px}
+.flight-promotions .merch-feature-meta{margin-top:5px}
+.flight-details{border-radius:10px;padding:8px 13px}
+.flight-details>summary{min-height:32px;line-height:32px}
+.layout-lower .merch-edit:not([open]){display:block;padding:8px 13px!important}
+.layout-lower .merch-edit:not([open])> :not(summary){display:none!important}
+.layout-lower .merch-edit[open]{display:grid}
+.layout-lower .merch-edit[open]>.collection-summary{grid-column:1/-1;grid-row:1}
+.layout-lower .merch-edit[open] .cover{grid-row:2/6}
+.layout-lower .merch-edit[open] .merch-edit-art{grid-row:6}
+.collection-summary{cursor:pointer;font-size:13px;font-weight:750;color:#ded5e8;min-height:32px;line-height:32px}
+.collection-summary span{float:right;color:var(--signal-a);font-size:20px;line-height:32px}
+.merch-edit[open]>.collection-summary span{transform:rotate(45deg)}
+.store-hero{border-radius:15px;gap:14px;padding:24px!important}
+.store-hero h1{font-size:clamp(34px,5vw,64px)!important}
+.store-hero-copy>p:not(.eyebrow){margin:10px 0}
+.store-hero-facts{margin:10px 0}
+.collection-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.collection-head>div{min-width:0}.collection-head h2{line-height:1.12}.collection-head>span{white-space:nowrap}
+.product-card{border-radius:13px!important}.product-info h2{line-height:1.2}
+@media(max-width:920px){.flight-promotions{grid-template-columns:1fr}.cockpit-main{grid-template-columns:minmax(0,1fr) 204px}}
+@media(max-width:660px) and (orientation:portrait){
+ .cockpit{padding:8px!important;gap:8px!important;grid-template-columns:minmax(0,1fr) auto}
+ .flight-now{min-width:0;gap:0}.flight-now h1{font-size:clamp(17px,5.2vw,24px);line-height:1.12}.flight-now .eyebrow{font-size:9px}
+ .cockpit-head-actions{gap:4px}
+ .cockpit-head .tracks-toggle{padding-inline:7px;min-height:44px}.cockpit-head .tracks-toggle>span:first-of-type,.cockpit-head .tracks-toggle>span:last-child{display:none}
+ .cockpit-head .immersive-toggle{min-width:44px;padding:6px;justify-content:center}.cockpit-head .immersive-toggle span{display:none}
+ .cockpit-main{grid-template-columns:minmax(0,1fr);gap:7px;grid-template-areas:"screen" "transport" "tempo"}
+ .cockpit-screen .viz{min-height:clamp(204px,64vw,278px)!important;aspect-ratio:4/3!important}
+ .cockpit .controls{padding:6px;gap:4px!important}
+ .cockpit .controls #btnPlay{min-width:0}
+ .cockpit .controls .range{min-height:24px;gap:7px}.cockpit .controls .range.small{min-height:24px}
+ .tempo-circuit{grid-template-columns:minmax(0,1fr) minmax(0,.94fr);gap:5px 7px;padding:7px}
+ .tempo-clock{grid-column:1;grid-row:1;align-self:start;padding:7px}
+ .tempo-clock-value strong{font-size:clamp(27px,8.2vw,38px)}
+ .tempo-clock-meta{display:flex;gap:4px;flex-wrap:wrap}
+ .tempo-dial-art{grid-row:1/3;width:min(100%,148px);align-self:center}
+ .tempo-controls{grid-row:2;grid-column:1;justify-content:flex-start;gap:4px;align-self:start}
+ .tempo-controls label{font-size:10px;gap:4px;flex-wrap:nowrap}
+ #tempoTarget{min-height:44px;width:51px;font-size:16px}
+ #tempoReset{min-height:44px;font-size:11px}
+ .tempo-dial-help{grid-row:3;font-size:9px}
+ .tempo-state{grid-column:1/-1;font-size:10px}
+ .tempo-note{font-size:9px}
+ .flight-promotions{gap:9px}
+ .flight-promotions .merch-feature,.flight-promotions .echostory-promo{padding:12px;gap:10px}
+ .flight-promotions .merch-feature h2{font-size:25px!important}
+ .flight-promotions .merch-feature-art img{max-height:112px!important}
+ .flight-promotions .echostory-promo-copy h2{font-size:23px}
+ .flight-promotions .echostory-promo-art img{max-width:100px}
+ .flight-promotions .echostory-promo-copy>p:not(.eyebrow){font-size:12px;line-height:1.4}
+ .flight-promotions .echostory-cta{padding-inline:9px;font-size:11px}
+ .store-hero{padding:12px!important;gap:8px;margin-bottom:12px}
+ .store-hero h1{font-size:clamp(30px,9vw,42px)!important}
+ .store-hero-copy>p:not(.eyebrow){margin:7px 0}
+ .store-hero-facts{margin:7px 0}
+ .collection-head h2{font-size:clamp(24px,6.5vw,30px)!important}
+ .collection-head p:last-child{font-size:12px!important}
+ .collection-head>span{font-size:9px;padding:6px 8px}
+ .mini-player{border-radius:10px 10px 0 0;gap:4px;padding-top:6px}
+ .mini-actions button{min-width:44px;padding-inline:5px}#miniPlay{min-width:55px}
+ #miniImmersive{min-width:44px}#miniTracks{min-height:44px}
+}
+@media(max-width:350px) and (orientation:portrait){
+ .tempo-dial-art{width:124px}.tempo-clock-value strong{font-size:27px}
+ .flight-now h1{font-size:17px}.cockpit-head .tracks-toggle{gap:3px}
+ .flight-promotions .echostory-promo{grid-template-columns:72px minmax(0,1fr);gap:8px}
+ .flight-promotions .echostory-promo-copy h2{font-size:20px}
+ .mini-actions button{min-width:40px}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ .cockpit{padding:8px!important;gap:6px!important}
+ .cockpit-main{grid-template-columns:minmax(0,1.55fr) minmax(235px,1fr);grid-template-areas:"screen transport" "screen tempo";gap:7px}
+ .cockpit-screen:not(.immersive-active){height:clamp(150px,calc(100dvh - 165px),300px)}
+ .cockpit-screen:not(.immersive-active) .viz{min-height:0!important;height:100%!important;aspect-ratio:auto!important}
+ .cockpit .controls{padding:5px;gap:4px!important}.cockpit .controls #btnPlay{min-width:0}
+ .tempo-dial-art{width:min(100%,110px)}.tempo-circuit{padding:6px;gap:4px}
+ .tempo-clock-value strong{font-size:25px}.tempo-controls label{font-size:9px}.tempo-state,.tempo-note{font-size:9px}
+ .flight-promotions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .flight-promotions .echostory-promo-copy h2{font-size:21px}
+}
+#immersiveScreen.immersive-active .viz{min-height:0!important;height:100%!important;aspect-ratio:auto!important}
+#immersiveScreen.immersive-active .viz-track-readout{display:grid}
