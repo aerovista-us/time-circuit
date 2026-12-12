@@ -24,8 +24,8 @@
     drawerVisible=['trackDrawer','cartDrawer'].some(id=>$(id).getAttribute('aria-hidden')==='false');
     const play=$('btnPlay').getBoundingClientRect(),nav=document.querySelector('.section-nav').getBoundingClientRect();
     const visible=document.querySelector('#view-listen').classList.contains('active')&&play.width>0&&play.top>=Math.max(0,nav.bottom)&&play.bottom<=innerHeight;
-    const show=!immersive&&!drawerVisible&&!visible;
-    mini.hidden=!show;document.body.classList.toggle('has-mini-player',show);
+    const show=!immersive&&!visible;
+    mini.hidden=!show;mini.inert=drawerVisible;document.body.classList.toggle('has-mini-player',show);
   }
   for(const ev of ['play','pause','ended','timeupdate','loadedmetadata','durationchange','ratechange','emptied'])audio.addEventListener(ev,syncMini);
   document.addEventListener('tc-trackchange',syncMini);
@@ -39,7 +39,7 @@
   $('miniExpand').addEventListener('click',goToCockpit);
   function finishExit(){
     if(!immersive)return;
-    immersive=false;screen.classList.remove('immersive-active');transport.hidden=true;
+    immersive=false;document.body.classList.remove('immersive-mode');screen.classList.remove('immersive-active');transport.hidden=true;
     $('immersiveToggle').setAttribute('aria-pressed','false');$('immersiveToggle').setAttribute('aria-label','Enter immersive mode');
     document.body.style.overflow=priorOverflow;updateVisibility();
     const target=priorFocus;priorFocus=null;
@@ -48,7 +48,7 @@
   async function enterImmersive(trigger){
     if(immersive||fullscreenPending)return;
     priorFocus=trigger;goToCockpit();priorOverflow=document.body.style.overflow;
-    immersive=true;document.body.style.overflow='hidden';screen.classList.add('immersive-active');transport.hidden=false;
+    immersive=true;document.body.classList.add('immersive-mode');document.body.style.overflow='hidden';screen.classList.add('immersive-active');transport.hidden=false;
     $('immersiveToggle').setAttribute('aria-pressed','true');$('immersiveToggle').setAttribute('aria-label','Exit immersive mode');
     syncMini();updateVisibility();$('immExit').focus({preventScroll:true});
     if(screen.requestFullscreen){fullscreenPending=true;try{await screen.requestFullscreen();}catch{}finally{fullscreenPending=false;if(!immersive&&document.fullscreenElement===screen)document.exitFullscreen().catch(()=>{});}}
