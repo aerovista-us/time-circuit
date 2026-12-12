@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+test('cinematic lifecycle pauses hidden/offscreen/modal animation and releases backing canvas',()=>{const js=fs.readFileSync('time-circuit-cinematic.js','utf8');assert.match(js,/IntersectionObserver/);assert.match(js,/travelerPassport.*open/);assert.match(js,/canvas.width=1;canvas.height=1/);assert.match(fs.readFileSync('time-circuit-worlds.css','utf8'),/cinematic-suspended.*animation-play-state/);});
+test('covered legacy geometry is skipped but signal telemetry continues',()=>{const js=fs.readFileSync('time-circuit-visual-upgrade.js','utf8');assert.match(js,/!covered&&scene==='spectrum'/);assert.match(js,/if\(energyValue\) energyValue.textContent/);assert.match(fs.readFileSync('time-circuit.js','utf8'),/classList.contains\('transition-arrived'\)/);});
+test('all arrival controls restore focus on exit',()=>assert.match(fs.readFileSync('time-circuit-transition.js','utf8'),/layer.contains\(d.activeElement\)/));

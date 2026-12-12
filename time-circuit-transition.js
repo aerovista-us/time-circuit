@@ -49,7 +49,7 @@
     function render(s){
       const show=['charge','breach','arrived'].includes(s.phase);
       if(s.phase!==rendered){
-        const focusReturn=d.activeElement===back;
+        const focusReturn=layer.contains(d.activeElement);
         rendered=s.phase;layer.hidden=!show;layer.dataset.stage=s.phase;viz.classList.toggle('transition-arrived',s.phase==='arrived');
         back.hidden=s.phase!=='arrived';
         if(s.phase==='charge'){status.textContent='FLUX SYNCHRONIZING';title.textContent='Circuit charging';subtitle.textContent='Temporal resonance detected';}

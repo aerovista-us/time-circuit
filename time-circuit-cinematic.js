@@ -36,10 +36,15 @@
   const stars=Array.from({length:144},(_,i)=>({angle:i*2.399963,depth:(i*37%101)/101,speed:.16+(i%7)*.023}));
   const color=()=>metadata(id)?.color||'#88e8ff';
   const clear=()=>{if(raf)root.cancelAnimationFrame(raf);raf=0;};
+  let inView=true,asleep=false;
+  function canDraw(){return !layer.hidden&&!d.hidden&&inView&&!d.getElementById('travelerPassport')?.open;}
+  function sleep(){clear();if(!asleep){asleep=true;layer.classList.add('cinematic-suspended');}}
+  function wake(){if(!canDraw()){sleep();return;}if(asleep){asleep=false;layer.classList.remove('cinematic-suspended');previous=-Infinity;}if(reduce.matches){draw(root.performance.now());}else if(!raf)raf=root.requestAnimationFrame(draw);}
+  if(root.IntersectionObserver)new root.IntersectionObserver(entries=>{inView=entries[0].isIntersecting;if(!inView)sleep();else if(!layer.hidden)wake();}).observe(viz);
   function size(){const r=layer.getBoundingClientRect(),ratio=Math.min(root.devicePixelRatio||1,budget?.ratio||1.5,(budget?.width||1000)/Math.max(r.width,1),(budget?.height||600)/Math.max(r.height,1));w=Math.max(1,Math.round(r.width*ratio));h=Math.max(1,Math.round(r.height*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
   function draw(now){
-   raf=0;if(phase==='idle'||layer.hidden||d.hidden||!ctx)return;
-   const bounds=layer.getBoundingClientRect();if(bounds.bottom<=0||bounds.top>=root.innerHeight||bounds.right<=0||bounds.left>=root.innerWidth)return;
+   raf=0;if(phase==='idle'||!ctx)return;if(!canDraw()){sleep();return;}
+   const bounds=layer.getBoundingClientRect();if(bounds.bottom<=0||bounds.top>=root.innerHeight||bounds.right<=0||bounds.left>=root.innerWidth){sleep();return;}
    budget=engine?.profile(quality,root.innerWidth,reduce.matches);
    if(now-previous<(budget?.interval||32)){if(!reduce.matches)raf=root.requestAnimationFrame(draw);return;}previous=now;
    size();ctx.clearRect(0,0,w,h);
@@ -70,18 +75,18 @@
   }
   function update(stage,destination,amount){
    progress=amount||0;
-   if(stage===phase&&destination===id){if(!layer.hidden&&stage!=='idle'){if(reduce.matches)draw(root.performance.now());else if(!raf&&!d.hidden)raf=root.requestAnimationFrame(draw);if(stage==='arrived'&&root.performance.now()-epoch>=850&&layer.querySelector('#jumpStatus').textContent!=='DESTINATION LOCATED')layer.querySelector('#jumpStatus').textContent='DESTINATION LOCATED';}return;}
+   if(stage===phase&&destination===id){if(!layer.hidden&&stage!=='idle'){wake();if(stage==='arrived'&&root.performance.now()-epoch>=850&&layer.querySelector('#jumpStatus').textContent!=='DESTINATION LOCATED')layer.querySelector('#jumpStatus').textContent='DESTINATION LOCATED';}return;}
    clear();const was=phase;phase=stage;id=destination;epoch=root.performance.now();previous=-Infinity;
    hud.hidden=stage!=='arrived';qualityButton.hidden=stage!=='arrived';gainButton.hidden=stage!=='arrived';world?.update(stage,id);background.style.backgroundImage=metadata(id)?'url("./images/timelines/'+id+'.svg")':'none';
    layer.style.setProperty('--era-accent',color());
    if(stage==='arrived')layer.querySelector('#jumpStatus').textContent='DESTINATION RECEIVED';
    if(metadata(id)){const m=metadata(id);hud.children[0].textContent=m.name;hud.children[1].textContent=m.hash;hud.children[2].textContent=m.condition;}
    if(was==='arrived'&&stage==='idle'&&!reduce.matches){viz.classList.remove('cinematic-return');void viz.offsetWidth;viz.classList.add('cinematic-return');}
-   if(stage==='idle'||stage==='sync'){ctx?.clearRect(0,0,w,h);return;}
-   if(reduce.matches)draw(epoch);else if(!d.hidden)raf=root.requestAnimationFrame(draw);
+   if(stage==='idle'||stage==='sync'){sleep();canvas.width=1;canvas.height=1;w=h=1;return;}
+   wake();
   }
-  d.addEventListener('visibilitychange',()=>{clear();if(!d.hidden&&!layer.hidden&&phase!=='idle'&&!reduce.matches)raf=root.requestAnimationFrame(draw);});
-  reduce.addEventListener?.('change',()=>{clear();if(!layer.hidden){if(reduce.matches)draw(root.performance.now());else raf=root.requestAnimationFrame(draw);}});
+  d.addEventListener('visibilitychange',()=>{if(d.hidden)sleep();else if(!layer.hidden)wake();});
+  reduce.addEventListener?.('change',()=>{clear();previous=-Infinity;if(!layer.hidden)wake();});
   viz.addEventListener('animationend',e=>{if(e.animationName==='cinematic-return')viz.classList.remove('cinematic-return');});
   return {update};
  }

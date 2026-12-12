@@ -21,3 +21,10 @@
 @media(min-width:1400px) and (min-height:650px){#immersiveScreen.immersive-active #circuitTransition[data-stage="arrived"] .jump-message{width:min(80%,760px)}}
 @media(max-width:420px){#circuitTransition[data-stage="arrived"] .jump-message{width:94%;column-gap:4px}#circuitTransition[data-stage="arrived"] .cinematic-quality{padding:5px;font-size:9px}#circuitTransition[data-stage="arrived"] #jumpReturn{font-size:11px;padding:5px}#originEncounter .origin-scene{min-height:180px}}
 @media(prefers-reduced-motion:reduce){#circuitTransition :is(.world-mid,.world-fore,.world-portal),#originEncounter .origin-operator{animation:none!important;transform:none!important}#circuitTransition .world-portal{display:none}#originEncounter .origin-operator{transform:translateX(-50%)!important}}
+
+/* Freeze covered or offscreen effects; retain layout and readable controls. */
+#circuitTransition.cinematic-suspended *{animation-play-state:paused!important}
+@media(max-width:420px){
+ #circuitTransition[data-stage="arrived"] .cinematic-quality{font-size:10px}
+ #circuitTransition[data-stage="arrived"] #jumpReturn{min-height:44px}
+}
