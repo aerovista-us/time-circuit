@@ -1,0 +1,79 @@
+/* Mobile Flight Deck: experience first, promotions second. */
+.flight-now{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.flight-now-copy{min-width:0}.flight-now .eyebrow{margin:0 0 4px;font:750 10px/1.3 ui-monospace,monospace;letter-spacing:.12em}
+.flight-now h1{margin:0;font-size:clamp(21px,3.3vw,38px);line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;background:linear-gradient(90deg,#fff,var(--signal-a),var(--signal-b));background-clip:text;-webkit-background-clip:text;color:transparent}
+.flight-now .badge{flex-shrink:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cockpit-head-actions{display:flex;gap:6px;align-items:center;min-width:0}
+.cockpit-head .immersive-toggle{position:static;min-height:44px;display:inline-flex;padding:7px 10px;gap:6px;white-space:nowrap}
+.fullscreen-icon{width:18px;height:18px;flex-shrink:0;display:block}
+#miniImmersive{display:grid;place-items:center}
+.immersive-mode #immersiveToggle{visibility:hidden}
+.cockpit-main{grid-template-columns:minmax(0,1fr) 214px;grid-template-areas:"screen tempo" "transport transport"}
+.cockpit-screen{grid-area:screen}.tempo-circuit{grid-area:tempo}.cockpit-main>.controls{grid-area:transport}
+.flight-details{padding:12px 16px;border:1px solid #ffffff22;border-radius:12px;background:#171222}
+.flight-details summary{cursor:pointer;font-weight:750;font-size:13px;min-height:24px;line-height:24px;color:#e5d8ed}
+.flight-details .subtitle{margin:8px 0!important}.flight-details .quote{margin-top:10px}
+.cockpit-screen .viz-track-readout{max-width:48%}
+@media(max-width:660px){
+ .topbar{height:50px!important}.section-nav{top:50px!important;padding-block:4px!important}
+ .topbar-actions .icon-btn{min-height:40px}.section-nav button{min-height:44px!important}
+ .listen-wrap{gap:10px!important}main{padding-top:9px!important}
+ .cockpit{padding:9px!important;gap:8px!important;scroll-margin-top:106px}
+ .flight-now h1{font-size:clamp(20px,6.4vw,30px);letter-spacing:-.025em}.flight-now .eyebrow{font-size:9px}
+ .flight-now .badge{padding:5px 7px!important;font-size:9px!important}
+ .cockpit-head{padding-bottom:5px;gap:5px}.cockpit-head h2{font-size:9px!important;max-width:none;white-space:nowrap}
+ .cockpit-head .tracks-toggle{font-size:10px;padding:6px 8px;gap:4px}.tracks-toggle b{font-size:9px}.tracks-toggle svg{width:14px}
+ .cockpit-head .immersive-toggle{font-size:10px;padding-inline:7px}.fullscreen-icon{width:16px;height:16px}
+ .cockpit-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"screen" "transport" "tempo";gap:8px}
+ .cockpit-screen .viz{min-height:clamp(210px,65vw,280px)!important;aspect-ratio:4/3!important}
+ .cockpit-screen .time-circuits{font-size:9px!important;max-width:45%}
+ .cockpit .controls{gap:5px!important}.cockpit .controls button{min-height:44px}.cockpit .controls .range{min-height:25px}
+ .tempo-circuit{gap:5px 8px;padding:8px}
+ .tempo-clock{padding:7px}.tempo-clock-value strong{font-size:clamp(27px,8vw,38px)}
+ .tempo-controls label{gap:4px}.tempo-dial-help{font-size:9px;line-height:1.2}
+ .tempo-dial-art{width:min(100%,152px)}.tempo-note{font-size:9px}
+ .flight-details{padding:8px 12px}
+ .echostory-promo{grid-template-columns:minmax(76px,.65fr) minmax(0,1.6fr);gap:10px;padding:12px}
+ .echostory-promo-art{align-self:start;display:grid}.echostory-promo-art img{width:100%;max-width:112px;border-radius:7px}
+ .echostory-promo-copy .eyebrow{font-size:8px;margin-bottom:5px;letter-spacing:.07em}
+ .echostory-promo-copy h2{font-size:clamp(20px,5.5vw,25px);margin:4px 0 7px}
+ .echostory-promo-copy>p:not(.eyebrow){font-size:12px;line-height:1.45;margin-bottom:9px}
+ .echostory-cta{font-size:11px;gap:5px;padding:8px 9px;min-height:44px}
+ .echostory-promo-copy small{font-size:9px;margin-top:5px}
+ .store-hero{grid-template-columns:minmax(0,1.5fr) minmax(0,.85fr);padding:14px!important;gap:8px;margin-bottom:14px}
+ .store-hero h1{font-size:clamp(30px,9vw,43px)!important}.store-hero-copy>p:not(.eyebrow){font-size:12px!important;margin:8px 0}
+ .store-hero-facts{gap:4px;margin:8px 0}.store-hero-facts span{font-size:9px;padding:4px 6px}
+ .store-hero-art{padding:0;min-width:0;align-self:center}.store-hero-art img{max-height:125px}
+ .store-hero .capsule-status{font-size:10px!important;padding:7px 9px}
+ #collection{scroll-margin-top:108px}
+}
+@media(max-width:350px){
+ .cockpit-head .immersive-toggle span{display:none}.cockpit-head .immersive-toggle{min-width:44px;justify-content:center}
+ .tempo-dial-art{width:128px}.flight-now h1{font-size:20px}
+ .echostory-promo{grid-template-columns:76px minmax(0,1fr);gap:8px;padding:10px}
+ .echostory-promo-copy h2{font-size:20px}.store-hero h1{font-size:30px!important}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ .topbar{height:46px!important}.topbar-actions .icon-btn{min-height:36px}
+ .section-nav{top:46px!important;padding-block:2px!important}.section-nav button{min-height:44px!important}
+ main{padding-top:6px!important}.listen-wrap{gap:8px!important}
+ .cockpit{padding:8px!important;gap:6px!important;grid-template-columns:minmax(0,1fr) auto;scroll-margin-top:98px}
+ .flight-now{grid-column:1;gap:6px}.flight-now h1{font-size:21px}.flight-now .eyebrow{font-size:8px;margin-bottom:2px}
+ .cockpit-head{grid-column:2;padding:0;border:0}.cockpit-head h2{display:none}
+ .cockpit-head .tracks-toggle,.cockpit-head .immersive-toggle{min-height:44px;font-size:10px}
+ .cockpit-main{grid-column:1/-1;grid-template-columns:minmax(0,1.55fr) minmax(235px,1fr);grid-template-areas:"screen transport" "screen tempo";grid-template-rows:auto 1fr;gap:7px;min-height:0}
+ .cockpit-screen .viz{min-height:230px!important;aspect-ratio:auto!important}
+ .cockpit .controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important}
+ .cockpit .controls button{min-height:44px;font-size:11px;padding-inline:4px}
+ .cockpit .controls .range,.cockpit .controls .range.small{grid-column:1/-1;min-width:0;min-height:20px}
+ .tempo-circuit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:4px;padding:6px;align-items:center}
+ .tempo-clock{padding:5px}.tempo-clock-value strong{font-size:25px}.tempo-label,.tempo-source,.tempo-rate{font-size:8px}
+ .tempo-clock-meta{gap:3px}.tempo-adjust{display:contents}
+ .tempo-dial-art{grid-column:2;grid-row:1/3;width:min(100%,112px);justify-self:center}.dial-center strong{font-size:22px}.dial-center small{font-size:7px}
+ .tempo-dial-help{grid-column:2;grid-row:3;font-size:8px}.tempo-controls{grid-column:1;grid-row:2/4;gap:3px;justify-content:flex-start}
+ .tempo-controls label{font-size:9px;flex-wrap:wrap}#tempoTarget{min-height:36px;width:50px}#tempoReset{min-height:36px}
+ .tempo-state,.tempo-note{grid-column:1/-1;font-size:8px;text-align:left}.tempo-accessible-slider:focus-visible{grid-column:1/-1}
+ .cockpit-foot{grid-column:1/-1}.cockpit-screen .viz-track-readout{max-width:43%}
+ .immersive-active .viz-band-panel,.immersive-active .viz-energy-panel{bottom:75px!important}
+ .store-hero{padding:16px!important}.store-hero-art img{max-height:160px}
+}
