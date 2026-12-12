@@ -89,9 +89,9 @@
     }
     function setTarget(value){
       const n=Number(value),base=nativeBpm();if(!pitch||!positive(base)||!positive(n))return render();
-      const b=limits(base);target=clamp(Math.round(n),b.min,b.max);return apply();
+      const b=limits(base),previous=target;target=clamp(Math.round(n),b.min,b.max);const result=apply();if(previous!==target)document.dispatchEvent?.(new Event('tc-tempochange'));return result;
     }
-    function reset(){target=null;return apply();}
+    function reset(){const previous=target;target=null;const result=apply();if(previous!==null)document.dispatchEvent?.(new Event('tc-tempochange'));return result;}
     function setTrack(next){
       track=next;const key=String(next?.src||'').replace(/^\.\//,'');profile=profiles?.[key]||null;
       target=null;editing=false;try{audio.defaultPlaybackRate=1;}catch{}return apply();
