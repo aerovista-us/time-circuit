@@ -30,3 +30,17 @@
  #circuitTransition[data-stage="arrived"] .jump-message{bottom:8px;width:75%;gap:3px;padding:6px}
  #immersiveScreen.immersive-active #circuitTransition[data-stage="arrived"] .jump-message{bottom:110px}
 }
+
+/* Alternate environments are isolated from normal scene preferences. */
+#circuitTransition[data-stage="arrived"][data-destination]:not([data-destination="1985"]) .jump-arrival:not(.era-arrival){display:none}
+#circuitTransition .era-arrival{display:none!important}
+#circuitTransition[data-stage="arrived"][data-destination]:not([data-destination="1985"]) .era-arrival{display:inline!important}
+#circuitTransition .era-eq{transform-origin:500px 390px;transform:scaleY(calc(.25 + var(--tc-energy,0)*.75))}
+#circuitTransition .era-needle{transform:translateX(calc(var(--tc-energy,0)*95px))}
+#circuitTransition .era-tubes{opacity:calc(.4 + var(--tc-energy,0)*.6)}
+#circuitTransition .era-float{animation:era-drift 6s ease-in-out infinite alternate}
+#circuitTransition .era-hologram,#circuitTransition .era-orbits{transform-origin:500px 171px;animation:era-orbit 12s linear infinite}
+#circuitTransition .era-fractures{opacity:calc(.55 + var(--tc-energy,0)*.4)}
+@keyframes era-drift{to{transform:translate(28px,-12px)}}
+@keyframes era-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#circuitTransition .era-eq,#circuitTransition .era-needle,#circuitTransition .era-float,#circuitTransition .era-hologram,#circuitTransition .era-orbits{animation:none!important;transform:none!important}}
