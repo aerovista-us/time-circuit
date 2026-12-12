@@ -1,0 +1,15 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const T=require('../time-circuit-tempo.js');
+const sandbox={window:{}};vm.runInNewContext(fs.readFileSync('time-circuit-tempo-data.js','utf8'),sandbox);
+const profiles=sandbox.window.TimeCircuitTempoData;
+const track={number:'TC-00',src:'./RetroFlux.mp3'};
+class Audio extends EventTarget{constructor(supported=true){super();this.currentTime=0;this.playbackRate=1;this.defaultPlaybackRate=1;this.paused=true;this.ended=false;if(supported)this.preservesPitch=false;}}
+const doc={getElementById(){return null}};
+test('ten actual audio masters have analyzed reference and time windows',()=>{assert.equal(Object.keys(profiles).length,10);for(const p of Object.values(profiles)){assert(p.referenceBpm>0);assert(p.segments.length>0);assert(p.segments.every(x=>x[1]>0));}});
+test('tempo interpolation and unclamped display above 100',()=>{const p={referenceBpm:120,variable:true,segments:[[0,120,.5],[20,160,.5]]};assert.equal(T.baseAt(p,10),140);assert.equal(T.effectiveBpm(140,1.5),210);assert.equal(T.formatBpm(210),'210');assert.equal(T.formatBpm(183.97),'184');});
+test('rate is derived from target BPM, not volume, and 88 is reachable on every master at start',()=>{for(const p of Object.values(profiles)){const base=T.baseAt(p,0),r=T.rateFor(base,88);assert(Math.abs(T.effectiveBpm(base,r)-88)<.001);}});
+test('native mode resets rate and pitch; adjustment holds target through source tempo changes',()=>{const a=new Audio(),c=T.createController({audio:a,profiles,document:doc});c.setTrack(track);assert.equal(a.playbackRate,1);assert.equal(a.preservesPitch,true);c.setTarget(88);assert(Math.abs(c.state.effectiveBpm-88)<.001);const old=a.playbackRate;a.currentTime=110;a.dispatchEvent(new Event('timeupdate'));assert(Math.abs(c.state.effectiveBpm-88)<.1);assert.notEqual(a.playbackRate,old);c.reset();assert.equal(a.playbackRate,1);assert.equal(c.state.targetBpm,null);});
+test('track switch starts at original speed; unsupported browsers do not pitch-shift',()=>{const a=new Audio(),c=T.createController({audio:a,profiles,document:doc});c.setTrack(track);c.setTarget(130);c.setTrack({number:'TC-07',src:'./momentoxLowFreqxNEW_SOUND.mp3'});assert.equal(a.playbackRate,1);assert(c.state.effectiveBpm>100);assert.equal(c.state.targetBpm,null);const u=new Audio(false),d=T.createController({audio:u,profiles,document:doc});d.setTrack(track);d.setTarget(130);assert.equal(u.playbackRate,1);assert.equal(d.state.targetBpm,null);});
+test('invalid targets ignored and unsafe playback rate limited',()=>{const a=new Audio(),c=T.createController({audio:a,profiles,document:doc});c.setTrack(track);c.setTarget(NaN);assert.equal(a.playbackRate,1);c.setTarget(10000);assert(a.playbackRate<=T.MAX_RATE);c.setTarget(1);assert(a.playbackRate>=T.MIN_RATE);});
+test('no tempo estimate is represented as unavailable, not fabricated',()=>{assert.equal(T.baseAt(null,0),null);assert.equal(T.effectiveBpm(null,2),null);assert.equal(T.formatBpm(null),'—');});

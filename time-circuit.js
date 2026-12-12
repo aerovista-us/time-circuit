@@ -31,6 +31,7 @@
   const SAMPLE_GAIN=1.75*1.777142857;
   let current=numberedTracks[0],ctx,analyser,sourceNode,data,freq;
   let sampleCtx,sampleSource,sampleGain,sampleLimiter;
+  const tempo=window.TimeCircuitTempo?.createController({audio,profiles:window.TimeCircuitTempoData,document});
   const bars=[];const BAR_COUNT=48,W=920,H=120,gap=6,bw=(W-(BAR_COUNT-1)*gap)/BAR_COUNT;
 
   // Read-only analyzer bridge for the enhanced visualizer layer. The player
@@ -43,6 +44,7 @@
     get frequencyData(){return freq;},
     get timeData(){return data;},
     get current(){return current;},
+    get tempo(){return tempo?.state||null;},
     get sampleRate(){return ctx?.sampleRate||48000;}
   };
 
@@ -97,7 +99,7 @@
     if(!track)return;audio.pause();current=track;seek.value='0';tCur.textContent='0:00';tDur.textContent='0:00';
     if(track.playable&&track.src){audio.src=track.src;audio.load();mode.textContent='IDLE';hook.textContent='ARMING...';flux.textContent='ARMED';}
     else{audio.removeAttribute('src');audio.load();mode.textContent='MASTER PENDING';hook.textContent='Waiting for real master';flux.textContent='STANDBY';}
-    updateTrackUI();if(autoplay&&track.playable)playCurrent();
+    updateTrackUI();tempo?.setTrack(current);if(autoplay&&track.playable)playCurrent();
   }
 
   function numberedPlayable(){return numberedTracks.filter(t=>t.playable);}
@@ -143,7 +145,7 @@
     for(let i=0;i<n;i++){const v=freq[i]/255;if(i<n*.12)low+=v;else if(i<n*.45)mid+=v;else high+=v;}low/=n*.12;mid/=n*.33;high/=n*.55;const intensity=clamp(low*1.2+mid*.9+high*.6,0,1);
     let d='M0 300';const points=64;for(let i=0;i<points;i++){const idx=Math.floor((i/(points-1))*(data.length-1));const t=(data[idx]-128)/128;const x=(i/(points-1))*1000;const y=300+t*(40+intensity*55);d+=` L ${x.toFixed(1)} ${y.toFixed(1)}`;}wave.setAttribute('d',d);
     for(let i=0;i<BAR_COUNT;i++){const bin=Math.floor((i/BAR_COUNT)*(n-1));const v=freq[bin]/255;const h=2+v*H*(.55+intensity*.75);bars[i].setAttribute('y',String(-h));bars[i].setAttribute('height',String(h));bars[i].setAttribute('fill',i>BAR_COUNT*.72?'rgba(255,165,98,.72)':'rgba(146,222,255,.68)');}
-    tri.style.transform=`scale(${(1+intensity*.08).toFixed(3)})`;tri.style.transformOrigin='center';core.setAttribute('r',String(10+intensity*13));core.setAttribute('opacity',String(.55+intensity*.42));bolt.setAttribute('opacity',String(.45+high*.5));dest.textContent=String(Math.round(88+low*11));
+    tri.style.transform=`scale(${(1+intensity*.08).toFixed(3)})`;tri.style.transformOrigin='center';core.setAttribute('r',String(10+intensity*13));core.setAttribute('opacity',String(.55+intensity*.42));bolt.setAttribute('opacity',String(.45+high*.5));
   }
 
   renderPlaylist();renderArchive();loadTrack(numberedTracks[0],false);syncViewFromUrl();animate();
