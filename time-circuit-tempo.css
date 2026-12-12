@@ -34,3 +34,5 @@
 .time-circuits{font-variant-numeric:tabular-nums}
 @media(max-width:660px){.tempo-circuit{grid-template-columns:1fr;padding:12px;gap:10px}.tempo-clock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px}.tempo-label{grid-column:1/-1}.tempo-clock-value{margin:3px 0}.tempo-clock-value strong{font-size:36px}.tempo-source{grid-column:1;grid-row:3}.tempo-rate{grid-column:2;grid-row:2;margin:0}.tempo-adjust{grid-template-columns:64px minmax(0,1fr);gap:9px}.tempo-dial-art{width:60px}.tempo-target-row label{flex-basis:100%}.tempo-target-row button,.tempo-actions button{min-height:44px}.tempo-state,.tempo-note{grid-column:1}.tempo-note{margin-top:-5px}}
 @media(max-width:350px){.tempo-adjust{grid-template-columns:1fr}.tempo-dial-art{display:none}}
+
+.tempo-dial-art{cursor:ns-resize;touch-action:none;user-select:none}.tempo-dial-art:active{cursor:grabbing}
