@@ -66,3 +66,8 @@
 .echostory-cta:hover{background:#ffdfbf}.echostory-cta:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .echostory-promo-copy small{display:block;margin-top:8px;font-size:10px;line-height:1.45;color:#cdb8ce}
 @media(max-width:660px){.echostory-promo{grid-template-columns:1fr;gap:8px;padding:17px}.echostory-promo-art{display:none}.echostory-promo-copy h2{font-size:28px}.echostory-promo-copy>p:not(.eyebrow){font-size:13px}.echostory-cta{width:100%;justify-content:space-between}}
+
+/* Approved EchoStory brand artwork: same-origin asset, visible on all screens. */
+.echostory-promo{grid-template-columns:minmax(120px,.75fr) minmax(0,1.8fr);background:radial-gradient(ellipse at 15% 50%,#4d123e,transparent 68%),linear-gradient(115deg,#300b29,#1c101f)}
+.echostory-promo-art img{display:block;width:min(100%,232px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;box-shadow:0 7px 24px #0004}
+@media(max-width:660px){.echostory-promo{grid-template-columns:1fr;gap:12px}.echostory-promo-art{display:grid;justify-items:center}.echostory-promo-art img{width:min(100%,168px)}}
