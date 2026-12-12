@@ -1,12 +1,12 @@
 /* Offline interface only: never cache catalog, checkout, payment, audio, or API data. */
 'use strict';
-const CACHE='time-circuit-shell-app9';
+const CACHE='time-circuit-shell-app10';
 const ROOT=new URL('./',self.location.href);
 const SHELL='index.html';
 const ASSETS=[
  'index.html','favicon.svg','manifest.webmanifest','icons/tc-192.png','icons/tc-512.png','icons/tc-maskable.png',
  'time-circuit.css','time-circuit-80s.css','time-circuit-visualizer-v2.css','time-circuit-theme-system.css',
- 'time-circuit-discovery.css','time-circuit-tempo.css?v=cockpit1','time-circuit-layout.css?v=drawer1','time-circuit-app.css?v=app3','time-circuit-mobile.css?v=flight2','time-circuit-studio.css?v=studio1','time-circuit-transition.css?v=2','time-circuit-destinations.js?v=1','time-circuit-transition.js?v=2',
+ 'time-circuit-discovery.css','time-circuit-tempo.css?v=cockpit1','time-circuit-layout.css?v=drawer1','time-circuit-app.css?v=app3','time-circuit-mobile.css?v=flight2','time-circuit-studio.css?v=studio1','time-circuit-transition.css?v=2','time-circuit-destinations.js?v=2','time-circuit-passport.js?v=1','time-circuit-passport.css?v=1','time-circuit-transition.js?v=3',
  'time-circuit-tempo-data.js','time-circuit-tempo.js?v=transition1','time-circuit.js?v=studio1',
  'time-circuit-visual-upgrade.js?v=studio1','time-circuit-theme-system.js','future-past-store.js?v=gallery1','time-circuit-app.js?v=app1',
  'images/echostory-campaign-logo.webp','images/flux.png','images/marty.png','images/biff.png','images/chick.png','images/doc.png','images/www.png','kids.will.love.it.png',

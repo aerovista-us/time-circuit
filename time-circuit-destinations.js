@@ -12,9 +12,9 @@
   Object.freeze({id:'lost',title:'????',subtitle:'The Lost Timeline'})
  ]);
  const normal=destinations.slice(0,4);
- // Session-only exploration. Durable traveler records are a separate release.
- function createSelector(random=Math.random){
-  const visited=new Set();let previous=null;
+ // Durable discovery seed is optional; a new traveler still begins in 1985.
+ function createSelector(random=Math.random,seed=null){
+  const visited=new Set(Array.isArray(seed?.visited)?seed.visited.filter(id=>destinations.some(d=>d.id===id)):[]);let previous=visited.has(seed?.last)?seed.last:null;
   function pick(){
    const raw=Number(random());return Number.isFinite(raw)?Math.max(0,Math.min(.999999,raw)):.5;
   }

@@ -29,7 +29,8 @@
   function mount(root){
     const d=root.document,feed=root.TimeCircuitFeed,viz=d?.getElementById('viz');
     if(!feed||!viz)return;
-    const audio=feed.audio,machine=createJourney(),selector=root.TimeCircuitDestinations?.createSelector(),layer=d.createElement('div');
+    const audio=feed.audio,machine=createJourney(),layer=d.createElement('div');
+    let selector=root.TimeCircuitDestinations?.createSelector(Math.random,root.TimeCircuitPassport?.record());
     layer.id='circuitTransition';layer.hidden=true;layer.className='circuit-transition';
     // Original vector scenery, no external media and no additional audio.
     layer.innerHTML='<svg class="transition-art" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="jumpSky" x2="0" y2="1"><stop stop-color="#080c26"/><stop offset=".67" stop-color="#552051"/><stop offset="1" stop-color="#f1846b"/></linearGradient><linearGradient id="jumpSun" x2="0" y2="1"><stop stop-color="#ffd88d"/><stop offset="1" stop-color="#f75b91"/></linearGradient><radialGradient id="jumpTunnel"><stop stop-color="#8ce6f1"/><stop offset=".14" stop-color="#3a4177"/><stop offset=".55" stop-color="#251738"/><stop offset="1" stop-color="#08091b"/></radialGradient></defs><g class="jump-charge"><circle cx="500" cy="190" r="105" fill="none" stroke="#89eaff" stroke-width="2" stroke-dasharray="12 9"/><path d="M500 77 L376 275 H624Z M352 93 L430 147 L402 166 L462 204 M652 95 L586 145 L611 164 L547 216" fill="none" stroke="#9ad8ff" stroke-width="4" stroke-linejoin="round"/></g><g class="jump-tunnel"><rect width="1000" height="420" fill="url(#jumpTunnel)"/><g class="jump-rings" fill="none" stroke-width="3"></g></g><g class="jump-arrival"><rect width="1000" height="420" fill="url(#jumpSky)"/><circle cx="500" cy="164" r="112" fill="url(#jumpSun)"/><g stroke="#4c2454" stroke-width="5"><path d="M388 173 H612 M388 190 H612 M388 209 H612 M388 230 H612 M388 251 H612"/></g><g class="jump-buildings" fill="#111329" stroke="#b65ab7" stroke-width="1.3"></g><path d="M0 282 H1000 V420 H0Z" fill="#0c1026"/><g class="jump-grid" stroke="#a44db1" stroke-width="1.7" opacity=".65"></g><path d="M465 282 L200 420 H800 L535 282Z" fill="#171a31" stroke="#66d9ef" stroke-width="2"/><path class="jump-lane" d="M500 286 V420" stroke="#ffcfa3" stroke-width="3" stroke-dasharray="12 15"/><g class="jump-eq" stroke="#88e7ec" stroke-width="3"></g></g></svg><div class="jump-message"><span id="jumpStatus" role="status" aria-live="polite"></span><strong id="jumpTitle"></strong><span id="jumpSubtitle"></span><button type="button" id="jumpReturn" hidden>Return to circuit</button></div>';
@@ -55,6 +56,7 @@
         else if(s.phase==='arrived'){
           const destination=selector?.next()||{id:'1985',title:'1985',subtitle:'The Original Signal'};
           layer.dataset.destination=destination.id;
+          root.TimeCircuitPassport?.arrive(destination.id);
           era.innerHTML=destination.id==='1985'?'':root.TimeCircuitDestinations.scenery(destination.id);
           status.textContent='DESTINATION ACQUIRED';title.textContent=destination.title;subtitle.textContent=destination.subtitle;
         }
@@ -69,7 +71,7 @@
       return r.width>0&&r.height>0&&w*h>=r.width*r.height*.3;
     }
     function eligible(){
-      return !d.hidden&&d.getElementById('view-listen')?.classList.contains('active')&&visible()&&!audio.paused&&!audio.ended&&!audio.seeking&&!wasBuffering&&audio.readyState>=3&&['trackDrawer','cartDrawer'].every(id=>d.getElementById(id)?.getAttribute('aria-hidden')!=='false');
+      return !d.hidden&&!d.getElementById('travelerPassport')?.open&&d.getElementById('view-listen')?.classList.contains('active')&&visible()&&!audio.paused&&!audio.ended&&!audio.seeking&&!wasBuffering&&audio.readyState>=3&&['trackDrawer','cartDrawer'].every(id=>d.getElementById(id)?.getAttribute('aria-hidden')!=='false');
     }
     function tick(){
       const t=feed.tempo||{};
@@ -82,6 +84,7 @@
     audio.addEventListener('stalled',()=>{if(audio.readyState<3){wasBuffering=true;interrupt();}});
     for(const ev of ['playing','canplay','seeked'])audio.addEventListener(ev,()=>{wasBuffering=false;});
     d.addEventListener('visibilitychange',interrupt);
+    for(const ev of ['tc-travelerclear','tc-travelersync'])d.addEventListener(ev,()=>{exit();selector=root.TimeCircuitDestinations?.createSelector(Math.random,root.TimeCircuitPassport?.record());});
     d.addEventListener('tc-trackchange',()=>{wasBuffering=false;exit();});
     d.addEventListener('tc-viewchange',exit);
     d.addEventListener('input',e=>{if(['tempoDial','tempoTarget'].includes(e.target.id)&&e.target.value!=='88')interrupt();});
