@@ -27,7 +27,7 @@
   const productIdPattern = /^avp_[a-z0-9_-]+$/i;
   const variantIdPattern = /^avv_[a-z0-9_-]+$/i;
   const forbiddenProviderKey = /^(?:square|provider|variation_id)/i;
-  const state = { products:[], currency:'USD', cart:[], catalogVersion:null, checkoutEnabled:false, quote:null, key:null, busy:false };
+  const state = { products:[], currency:'USD', cart:[], catalogVersion:null, checkoutEnabled:false, quote:null, key:null, busy:false, paymentPending:false };
   const $ = id => document.getElementById(id);
 
   function hasProviderIdentity(value){
@@ -193,7 +193,7 @@
     items.innerHTML=state.cart.map((line,index)=>`<div class="cart-line"><img src="${escapeHtml(line.image)}" alt=""><div><strong>${escapeHtml(line.title)}</strong><span>${escapeHtml(line.variantLabel)} · Qty ${Number(line.quantity)||1}</span></div><button class="cart-remove" type="button" data-remove-cart="${index}" aria-label="Remove ${escapeHtml(line.title)}">×</button></div>`).join('');
     items.querySelectorAll('[data-remove-cart]').forEach(button=>button.addEventListener('click',()=>removeCartLine(Number(button.dataset.removeCart))));
     const hasItems=state.cart.length>0;empty.hidden=hasItems;summary.hidden=!hasItems;
-    const checkout=$('checkoutButton');if(checkout){checkout.disabled=!hasItems||!state.checkoutEnabled||state.busy;checkout.textContent=state.busy?'Contacting Commerce…':!state.checkoutEnabled?'Checkout handoff pending':state.quote?'Continue to secure payment':'Review checkout';}
+    const checkout=$('checkoutButton');if(checkout){checkout.disabled=!hasItems||!state.checkoutEnabled||state.busy||state.paymentPending;checkout.textContent=state.paymentPending?'Payment verification pending':state.busy?'Contacting Commerce…':!state.checkoutEnabled?'Checkout handoff pending':state.quote?'Continue to secure payment':'Review checkout';}
     if(!hasItems){subtotal.textContent='—';return;}
     const allPriced=state.cart.every(line=>numericPrice(line.price)!==null);
     subtotal.textContent=allPriced?money(state.cart.reduce((sum,line)=>sum+numericPrice(line.price)*Number(line.quantity||1),0)):'Verified at checkout';
@@ -226,7 +226,7 @@
     return money(total.amount/100,'USD');
   }
   async function checkout(){
-    if(!state.checkoutEnabled||state.busy)return;
+    if(!state.checkoutEnabled||state.busy||state.paymentPending)return;
     const status=$('checkoutStatus');
     const show=message=>{if(status)status.textContent=message;};
     state.busy=true;renderCart();
@@ -263,14 +263,16 @@
     const status=$('checkoutStatus');
     const show=message=>{if(statusElement)statusElement.textContent=message;if(status)status.textContent=message;};
     if(!/^tc_[a-f0-9]{32}$/.test(ref||'')){show('Payment could not be verified. Retain your receipt.');return;}
+    state.paymentPending=true;renderCart();
     show('Verifying your payment with Commerce…');
     try{
       const response=await fetch(API_ORIGIN+'/api/time-circuit/checkout/status/'+ref,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(30000)});
       if(!response.ok)throw new Error('verification unavailable');
       const result=await response.json();
       if(result.status==='confirmed'){
+        state.paymentPending=false;
         try{const pending=localStorage.getItem('tc_pending_'+ref);if(pending&&pending===JSON.stringify(state.cart)){state.cart=[];saveCart();}localStorage.removeItem('tc_pending_'+ref);}catch{}
-        show('Payment confirmed. Square will email your receipt. Your order will proceed to fulfillment.');
+        renderCart();show('Payment confirmed. Square will email your receipt. Your order will proceed to fulfillment.');
       }else show('Payment is not yet confirmed. Your bag is retained. Refresh this page to check again; do not pay twice.');
     }catch{show('Payment verification is temporarily unavailable. Retain your receipt and refresh this page; do not pay twice.');}
   }
