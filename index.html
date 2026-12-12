@@ -28,6 +28,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/tc-192.png">
   <link rel="stylesheet" href="./time-circuit-app.css?v=app3">
+  <link rel="stylesheet" href="./time-circuit-mobile.css?v=flight1">
 </head>
 <body>
   <header class="topbar">
@@ -52,68 +53,13 @@
   <main>
     <section class="view active" id="view-listen" data-view-panel="listen">
       <div class="listen-wrap">
-        <div class="discovery-heading"><p class="eyebrow">TRANSMISSIONS FROM 1985 — 3026</p><span>01 / LISTEN</span></div>
-        <div class="listen-intro"><section class="tc-card listen-title-card">
-          <div class="title-row">
-            <div>
-              <p class="branding">AeroVista | EchoVerse Audio Presents:</p>
-              <h1 id="trackTitle">RETROFLUX</h1>
-              <p class="subtitle" id="trackDescription">RetroFlux opens the Time Circuit: the TC-00 transmission that feeds directly into the numbered Future's Past archive.</p>
-            </div>
-            <div class="badge"><span id="badgeBpm">88 BPM</span> • <span id="badgeLane">TC-00</span></div>
-          </div>
-          <div class="pillrow">
-            <div class="pill">10 transmissions</div>
-            <div class="pill">Live visualizer</div>
-            <div class="pill">Auto-next</div>
-          </div>
-          <details class="quote"><summary>Opening transmission · sample</summary>
-            <div class="title-row">
-              <em>Sample line:</em>
-              <button id="btnSample" class="icon-btn btn-sample" type="button">Play Sample</button>
-            </div>
-            “Guess you're not ready for that yet. But your kids will love it.”
-          </details>
-        </section>
-          <aside class="merch-feature" aria-label="Explore the Future's Past collection">
-            <div class="merch-feature-copy"><p class="eyebrow">THE FUTURE'S PAST COLLECTION</p><h2>Wear the<br> timeline.</h2><p>Hoodies inspired by the transmissions.</p><button class="merch-cta" type="button" data-view-target="store">Explore the shop <span aria-hidden="true">↗</span></button><span class="merch-feature-meta">5 designs · S–5XL</span></div>
-            <div class="merch-feature-art"><img src="./images/products/marty.png" alt="Eighty-Eight Rebel hoodie" decoding="async"><span aria-hidden="true">TC / 01</span></div>
-          </aside>
-        </div>
-
         <section class="tc-card player-deck cockpit" aria-labelledby="cockpitTitle">
-          <div class="cockpit-head"><h2 id="cockpitTitle">TIME CIRCUIT / FLIGHT DECK</h2><button type="button" id="tracksToggle" class="tracks-toggle" aria-expanded="false" aria-controls="trackDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r="2" fill="currentColor"/><circle cx="7" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="18" r="2" fill="currentColor"/></svg><span>Tracks</span><b id="trackToggleCount">1 / 10</b><span aria-hidden="true">›</span></button></div>
+          <div class="flight-now"><div class="flight-now-copy"><p class="eyebrow">NOW PLAYING / <span id="badgeLane">TC-00</span></p><h1 id="trackTitle">RETROFLUX</h1></div><span class="badge" id="badgeBpm">— BPM</span></div>
+          <div class="cockpit-head"><h2 id="cockpitTitle">FLIGHT DECK</h2><div class="cockpit-head-actions"><button type="button" id="tracksToggle" class="tracks-toggle" aria-expanded="false" aria-controls="trackDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r="2" fill="currentColor"/><circle cx="7" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="18" r="2" fill="currentColor"/></svg><span>Tracks</span><b id="trackToggleCount">1 / 10</b><span aria-hidden="true">›</span></button><button type="button" id="immersiveToggle" class="immersive-toggle" aria-label="Enter immersive mode" aria-pressed="false"><svg class="fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span>Immersive</span></button></div></div>
           <audio id="audio" preload="metadata"></audio>
-            <div class="controls">
-              <button id="btnPrev" type="button">Prev</button>
-              <button id="btnPlay" type="button">Play</button>
-              <button id="btnNext" type="button">Next</button>
-              <button id="btnRestart" type="button">Restart</button>
-              <div class="range"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek position"><span id="tDur">0:00</span></div>
-              <div class="range small"><span>Vol</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
-            </div>
           <div class="cockpit-main">
-            <section id="tempoCircuit" class="tempo-circuit" aria-labelledby="tempoTitle">
-              <div class="tempo-clock">
-                <div class="tempo-label" id="tempoTitle">TEMPO / BPM</div>
-                <div class="tempo-clock-value"><strong id="tempoBpm" aria-label="Estimated beats per minute">—</strong><span>BPM</span></div>
-                <div class="tempo-clock-meta"><span id="tempoSource" class="tempo-source">Source tempo pending</span><span class="tempo-rate" id="tempoRate">1.00×</span></div>
-              </div>
-              <div class="tempo-adjust">
-                <div id="tempoKnob" class="tempo-dial-art" role="slider" tabindex="0" aria-label="Playback tempo" aria-valuemin="40" aria-valuemax="240" aria-valuenow="100" aria-valuetext="Tempo unavailable" aria-describedby="tempoDialHelp">
-                  <svg class="tempo-dial-face" viewBox="0 0 180 180" aria-hidden="true" focusable="false"><circle cx="90" cy="90" r="85" class="dial-bezel"/><path d="M32 148 A82 82 0 1 1 148 148" class="dial-arc"/><g id="tempoTicks"></g><circle cx="90" cy="90" r="60" class="dial-disc"/><circle cx="90" cy="90" r="54" class="dial-inner"/><g class="dial-needle"><path d="M90 29 L85 49 H95 Z"/></g></svg>
-                  <div class="dial-center" aria-hidden="true"><strong id="tempoDialValue">—</strong><small>SET BPM</small></div>
-                  <div class="dial-scale" aria-hidden="true"><span id="tempoMinLabel">—</span><span id="tempoMaxLabel">—</span></div>
-                </div>
-                <p class="tempo-dial-help" id="tempoDialHelp">Turn to adjust · arrow keys for precision</p>
-                <div class="tempo-controls"><label for="tempoTarget">Target BPM <input id="tempoTarget" type="number" inputmode="numeric" step="1" aria-label="Target beats per minute"></label><button id="tempoReset" type="button">Original speed</button></div>
-                <input id="tempoDial" class="tempo-accessible-slider" type="range" min="40" max="240" step="1" value="100" aria-label="Adjust playback tempo">
-              </div>
-              <p id="tempoState" class="tempo-state">Native tempo · pitch preserved</p>
-              <p class="tempo-note">Estimated BPM · pitch-safe speed adjustment.</p>
-            </section>
             <div class="cockpit-screen" id="immersiveScreen"><div class="viz" id="viz">
-              <button type="button" id="immersiveToggle" class="immersive-toggle" aria-label="Enter immersive mode" aria-pressed="false">⛶ <span>Immersive</span></button>
+              
               <div class="immersive-transport" id="immersiveTransport" hidden><button type="button" id="immPrev" aria-label="Previous track">‹‹</button><button type="button" id="immPlay" aria-label="Play">Play</button><button type="button" id="immNext" aria-label="Next track">››</button><span id="immTitle">RetroFlux</span><span id="immBpm">— BPM</span><button type="button" id="immExit">Exit</button></div>
               <div class="viz-art-layer" aria-hidden="true">
                 <img id="visualizerArt" class="viz-art-image" src="./images/flux.png" alt="">
@@ -144,10 +90,48 @@
                 <path id="speed" d="M-40 330 Q500 250 1040 330" fill="none" stroke="rgba(255,74,218,.30)" stroke-width="10" opacity=".42"></path>
               </svg>
             </div></div>
+            <div class="controls">
+              <button id="btnPrev" type="button">Prev</button>
+              <button id="btnPlay" type="button">Play</button>
+              <button id="btnNext" type="button">Next</button>
+              <button id="btnRestart" type="button">Restart</button>
+              <div class="range"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek position"><span id="tDur">0:00</span></div>
+              <div class="range small"><span>Vol</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
+            </div>
+            <section id="tempoCircuit" class="tempo-circuit" aria-labelledby="tempoTitle">
+              <div class="tempo-clock">
+                <div class="tempo-label" id="tempoTitle">TEMPO / BPM</div>
+                <div class="tempo-clock-value"><strong id="tempoBpm" aria-label="Estimated beats per minute">—</strong><span>BPM</span></div>
+                <div class="tempo-clock-meta"><span id="tempoSource" class="tempo-source">Source tempo pending</span><span class="tempo-rate" id="tempoRate">1.00×</span></div>
+              </div>
+              <div class="tempo-adjust">
+                <div id="tempoKnob" class="tempo-dial-art" role="slider" tabindex="0" aria-label="Playback tempo" aria-valuemin="40" aria-valuemax="240" aria-valuenow="100" aria-valuetext="Tempo unavailable" aria-describedby="tempoDialHelp">
+                  <svg class="tempo-dial-face" viewBox="0 0 180 180" aria-hidden="true" focusable="false"><circle cx="90" cy="90" r="85" class="dial-bezel"/><path d="M32 148 A82 82 0 1 1 148 148" class="dial-arc"/><g id="tempoTicks"></g><circle cx="90" cy="90" r="60" class="dial-disc"/><circle cx="90" cy="90" r="54" class="dial-inner"/><g class="dial-needle"><path d="M90 29 L85 49 H95 Z"/></g></svg>
+                  <div class="dial-center" aria-hidden="true"><strong id="tempoDialValue">—</strong><small>SET BPM</small></div>
+                  <div class="dial-scale" aria-hidden="true"><span id="tempoMinLabel">—</span><span id="tempoMaxLabel">—</span></div>
+                </div>
+                <p class="tempo-dial-help" id="tempoDialHelp">Turn to adjust · arrow keys for precision</p>
+                <div class="tempo-controls"><label for="tempoTarget">Target BPM <input id="tempoTarget" type="number" inputmode="numeric" step="1" aria-label="Target beats per minute"></label><button id="tempoReset" type="button">Original speed</button></div>
+                <input id="tempoDial" class="tempo-accessible-slider" type="range" min="40" max="240" step="1" value="100" aria-label="Adjust playback tempo">
+              </div>
+              <p id="tempoState" class="tempo-state">Native tempo · pitch preserved</p>
+              <p class="tempo-note">Estimated BPM · pitch-safe speed adjustment.</p>
+            </section>
           </div>
           <div class="cockpit-foot"><div class="meta"><div>Mode: <span id="mode">IDLE</span></div><div>Status: <span id="hook">ARMING...</span></div></div></div>
         </section>
 
+        <details class="flight-details"><summary>About this transmission</summary><p class="subtitle" id="trackDescription">RetroFlux opens the Time Circuit: the TC-00 transmission that feeds directly into the numbered Future's Past archive.</p><details class="quote"><summary>Opening transmission · sample</summary>
+            <div class="title-row">
+              <em>Sample line:</em>
+              <button id="btnSample" class="icon-btn btn-sample" type="button">Play Sample</button>
+            </div>
+            “Guess you're not ready for that yet. But your kids will love it.”
+          </details></details>
+                  <aside class="merch-feature" aria-label="Explore the Future's Past collection">
+            <div class="merch-feature-copy"><p class="eyebrow">THE FUTURE'S PAST COLLECTION</p><h2>Wear the<br> timeline.</h2><p>Hoodies inspired by the transmissions.</p><button class="merch-cta" type="button" data-view-target="store">Explore the shop <span aria-hidden="true">↗</span></button><span class="merch-feature-meta">5 designs · S–5XL</span></div>
+            <div class="merch-feature-art"><img src="./images/products/marty.png" alt="Eighty-Eight Rebel hoodie" decoding="async"><span aria-hidden="true">TC / 01</span></div>
+          </aside>
         <aside class="echostory-promo" aria-labelledby="echoStoryHeadline">
           <div class="echostory-promo-art"><img src="./images/echostory-campaign-logo.webp" width="256" height="256" alt="Echo Story — gold waveform above an open book" decoding="async" loading="lazy"></div>
           <div class="echostory-promo-copy"><p class="eyebrow">FEATURED EXPERIENCE · ECHOVERSE AUDIO</p><h2 id="echoStoryHeadline">Your story. Their soundtrack.</h2><p>Turn a memory, a milestone, or someone special into a custom musical tribute. Give them something they can replay forever.</p><a class="echostory-cta" href="https://echostory.aerovista.us/?utm_source=time_circuit&amp;utm_medium=house_ad&amp;utm_campaign=your_story_their_soundtrack" target="_blank" rel="noopener noreferrer">Create your EchoStory <span aria-hidden="true">↗</span></a><small>Opens in a new tab · Your music stays here.</small></div>
@@ -193,7 +177,7 @@
     <div class="mini-actions"><button type="button" id="miniPrev" aria-label="Previous track">‹‹</button><button type="button" id="miniPlay" aria-label="Play">Play</button><button type="button" id="miniNext" aria-label="Next track">››</button></div>
     <div class="mini-seek"><span id="miniTime">0:00</span><input type="range" id="miniSeek" min="0" max="1000" value="0" aria-label="Mini player seek"><span id="miniDuration">0:00</span></div>
     <button type="button" id="miniTracks" aria-controls="trackDrawer" aria-expanded="false">Tracks</button>
-    <button type="button" id="miniImmersive" aria-label="Enter immersive mode">⛶</button>
+    <button type="button" id="miniImmersive" aria-label="Enter immersive mode"><svg class="fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
   </section>
   <div id="appNotice" class="app-notice" role="status" hidden></div>
   <aside class="tracks-drawer" id="trackDrawer" aria-hidden="true" inert>
