@@ -197,7 +197,7 @@
       const t=i/(points-1);
       const value=Math.pow(logSpectrumValue(t,analyser),.74);
       const x=35+t*930;
-      const y=382-value*(92+energySmooth*34);
+      const y=382-value*(92+clamp(energySmooth)*34);
       d+=(i?' L ':'M ')+x.toFixed(1)+' '+y.toFixed(1);
     }
     return d;
@@ -223,7 +223,8 @@
     lowSmooth=smooth(lowSmooth,lowTarget,.34,.075);
     midSmooth=smooth(midSmooth,midTarget,.30,.07);
     highSmooth=smooth(highSmooth,highTarget,.26,.065);
-    const energyTarget=clamp(lowSmooth*1.18+midSmooth*.82+highSmooth*.48);
+    // Keep the weighted signal score uncapped; only animation intensity is normalized.
+    const energyTarget=lowSmooth*1.18+midSmooth*.82+highSmooth*.48;
     energySmooth=smooth(energySmooth,energyTarget,.30,.06);
 
     bassFloor=bassFloor*.968+lowSmooth*.032;
@@ -258,17 +259,17 @@
     const bassPct=Math.round(clamp(lowSmooth*1.55)*100);
     const midPct=Math.round(clamp(midSmooth*1.75)*100);
     const airPct=Math.round(clamp(highSmooth*2.25)*100);
-    const energyPct=Math.round(clamp(visualEnergy*1.35)*100);
+    const energyIndex=Math.round(Math.max(0,energySmooth)*135);
     if(bassMeter) bassMeter.style.transform=`scaleX(${bassPct/100})`;
     if(midMeter) midMeter.style.transform=`scaleX(${midPct/100})`;
     if(airMeter) airMeter.style.transform=`scaleX(${airPct/100})`;
     if(bassValue) bassValue.textContent=String(bassPct).padStart(2,'0');
     if(midValue) midValue.textContent=String(midPct).padStart(2,'0');
     if(airValue) airValue.textContent=String(airPct).padStart(2,'0');
-    if(energyValue) energyValue.textContent=String(energyPct).padStart(2,'0');
+    if(energyValue) energyValue.textContent=String(energyIndex).padStart(2,'0');
 
     if(signalState){
-      signalState.textContent=!playing?'STANDBY':beatPulse>.58?'TRANSIENT LOCK':energyPct>70?'OVERDRIVE':energyPct>38?'SIGNAL LOCKED':'CRUISING';
+      signalState.textContent=!playing?'STANDBY':beatPulse>.58?'TRANSIENT LOCK':energyIndex>70?'OVERDRIVE':energyIndex>38?'SIGNAL LOCKED':'CRUISING';
     }
     if(beatLamp) beatLamp.classList.toggle('hot',beatPulse>.46);
     viz.classList.toggle('viz-beat',beatPulse>.58);
