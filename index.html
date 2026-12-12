@@ -29,6 +29,7 @@
   <link rel="apple-touch-icon" href="./icons/tc-192.png">
   <link rel="stylesheet" href="./time-circuit-app.css?v=app3">
   <link rel="stylesheet" href="./time-circuit-mobile.css?v=flight2">
+  <link rel="stylesheet" href="./time-circuit-studio.css?v=studio1">
 </head>
 <body>
   <header class="topbar">
@@ -58,7 +59,8 @@
           <div class="cockpit-head"><h2 id="cockpitTitle" class="visually-hidden">Flight deck</h2><div class="cockpit-head-actions"><button type="button" id="tracksToggle" class="tracks-toggle" aria-label="Open track list" aria-expanded="false" aria-controls="trackDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r="2" fill="currentColor"/><circle cx="7" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="18" r="2" fill="currentColor"/></svg><span>Tracks</span><b id="trackToggleCount">1 / 10</b><span aria-hidden="true">›</span></button><button type="button" id="immersiveToggle" class="immersive-toggle" aria-label="Enter immersive mode" aria-pressed="false"><svg class="fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span>Immersive</span></button></div></div>
           <audio id="audio" preload="metadata"></audio>
           <div class="cockpit-main">
-            <div class="cockpit-screen" id="immersiveScreen"><div class="viz" id="viz">
+            <div class="cockpit-screen" id="immersiveScreen"><div class="viz" id="viz" data-scene="flux">
+              <div class="viz-scene-controls"><button type="button" id="vizScene" aria-label="Visualizer scene: Flux. Activate to change.">Flux <span aria-hidden="true">↻</span></button><button type="button" id="vizHud" aria-label="Show visualizer instruments" aria-pressed="true">HUD</button></div>
               
               <div class="immersive-transport" id="immersiveTransport" hidden><button type="button" id="immPrev" aria-label="Previous track">‹‹</button><button type="button" id="immPlay" aria-label="Play">Play</button><button type="button" id="immNext" aria-label="Next track">››</button><span id="immTitle">RetroFlux</span><span id="immBpm">— BPM</span><button type="button" id="immExit">Exit</button></div>
               <div class="viz-art-layer" aria-hidden="true">
@@ -96,7 +98,7 @@
               <button id="btnNext" type="button" aria-label="Next track">Next</button>
               <button id="btnRestart" type="button" aria-label="Restart track">Restart</button>
               <div class="range"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek position"><span id="tDur">0:00</span></div>
-              <div class="range small"><span>VOL</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
+              <div class="range small"><button type="button" id="muteToggle" aria-label="Mute audio" aria-pressed="false">VOL</button><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
             </div>
             <section id="tempoCircuit" class="tempo-circuit" aria-labelledby="tempoTitle">
               <div class="tempo-clock">
@@ -203,8 +205,8 @@
   <div class="toast" id="toast" hidden></div>
   <script src="./time-circuit-tempo-data.js"></script>
   <script src="./time-circuit-tempo.js?v=cockpit1"></script>
-  <script src="./time-circuit.js?v=app1"></script>
-  <script src="./time-circuit-visual-upgrade.js?v=energy1"></script>
+  <script src="./time-circuit.js?v=studio1"></script>
+  <script src="./time-circuit-visual-upgrade.js?v=studio1"></script>
   <script src="./time-circuit-theme-system.js"></script>
   <script src="./future-past-store.js?v=gallery1"></script>
   <script src="./time-circuit-app.js?v=app1"></script>

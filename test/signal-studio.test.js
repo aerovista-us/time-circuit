@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const html=fs.readFileSync('index.html','utf8'),visual=fs.readFileSync('time-circuit-visual-upgrade.js','utf8'),player=fs.readFileSync('time-circuit.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
+test('studio adds scene and HUD controls without a second audio source',()=>{assert.match(html,/id="vizScene"/);assert.match(html,/id="vizHud"/);assert.equal((html.match(/<audio\s/g)||[]).length,1);assert.match(visual,/scenes=\['flux','spectrum','waveform'\]/);assert.match(visual,/logSpectrumValue\(i\/\(columns.length-1\),analyser\)/);assert.match(visual,/waveformPath\(210/);assert.doesNotMatch(visual,/new Audio\(|createMediaElementSource/);});
+test('studio respects hidden state, reduced motion, and preference validation',()=>{assert.match(visual,/document.hidden\|\|!visible/);assert.match(visual,/reducedMotion.matches\?100:32/);assert.match(visual,/scenes.includes\(saved.scene\)/);assert.match(player,/audio.muted=!audio.muted/);assert.match(sw,/time-circuit-studio.css\?v=studio1/);});
