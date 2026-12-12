@@ -25,6 +25,9 @@
   <link rel="stylesheet" href="./time-circuit-discovery.css">
   <link rel="stylesheet" href="./time-circuit-tempo.css?v=cockpit1">
   <link rel="stylesheet" href="./time-circuit-layout.css?v=drawer1">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/tc-192.png">
+  <link rel="stylesheet" href="./time-circuit-app.css?v=app1">
 </head>
 <body>
   <header class="topbar">
@@ -33,6 +36,7 @@
       <span class="brand-copy"><strong>THE TIME CIRCUIT</strong><small>ECHOVERSE AUDIO / AEROVISTA</small></span>
     </button>
     <div class="topbar-actions">
+      <button class="icon-btn install-button" id="installApp" type="button" hidden>Install app</button>
       <button class="icon-btn" id="shareButton" type="button">Share</button>
       <button class="icon-btn bag-btn" id="bagButton" type="button"><span>Bag</span><b id="bagCount">0</b></button>
     </div>
@@ -108,7 +112,9 @@
               <p id="tempoState" class="tempo-state">Native tempo · pitch preserved</p>
               <p class="tempo-note">Estimated BPM · pitch-safe speed adjustment.</p>
             </section>
-            <div class="cockpit-screen"><div class="viz" id="viz">
+            <div class="cockpit-screen" id="immersiveScreen"><div class="viz" id="viz">
+              <button type="button" id="immersiveToggle" class="immersive-toggle" aria-label="Enter immersive mode" aria-pressed="false">⛶ <span>Immersive</span></button>
+              <div class="immersive-transport" id="immersiveTransport" hidden><button type="button" id="immPrev" aria-label="Previous track">‹‹</button><button type="button" id="immPlay" aria-label="Play">Play</button><button type="button" id="immNext" aria-label="Next track">››</button><span id="immTitle">RetroFlux</span><span id="immBpm">— BPM</span><button type="button" id="immExit">Exit</button></div>
               <div class="viz-art-layer" aria-hidden="true">
                 <img id="visualizerArt" class="viz-art-image" src="./images/flux.png" alt="">
                 <div class="viz-art-overlay"></div>
@@ -176,8 +182,16 @@
     </section>
   </main>
 
-  <footer><strong>THE TIME CIRCUIT</strong><span>EchoVerse Audio · An AeroVista Production</span><button type="button" class="inline-link footer-shop" data-view-target="store">Shop Future’s Past ↗</button></footer>
+  <footer><strong>THE TIME CIRCUIT</strong><span>EchoVerse Audio · An AeroVista Production</span><button type="button" class="inline-link footer-shop" data-view-target="store">Shop Future’s Past ↗</button><button type="button" id="installHelp" class="inline-link">Install Time Circuit</button></footer>
 
+  <section class="mini-player" id="miniPlayer" aria-label="Mini player" hidden>
+    <button type="button" id="miniExpand" class="mini-track" aria-label="Open full player"><img id="miniArt" src="./images/flux.png" alt=""><span><small id="miniLane">TC-00</small><strong id="miniTitle">RetroFlux</strong></span></button>
+    <div class="mini-actions"><button type="button" id="miniPrev" aria-label="Previous track">‹‹</button><button type="button" id="miniPlay" aria-label="Play">Play</button><button type="button" id="miniNext" aria-label="Next track">››</button></div>
+    <div class="mini-seek"><span id="miniTime">0:00</span><input type="range" id="miniSeek" min="0" max="1000" value="0" aria-label="Mini player seek"><span id="miniDuration">0:00</span></div>
+    <button type="button" id="miniTracks" aria-controls="trackDrawer" aria-expanded="false">Tracks</button>
+    <button type="button" id="miniImmersive" aria-label="Enter immersive mode">⛶</button>
+  </section>
+  <div id="appNotice" class="app-notice" role="status" hidden></div>
   <aside class="tracks-drawer" id="trackDrawer" aria-hidden="true" inert>
     <div class="tracks-scrim" id="tracksScrim"></div>
     <section class="tracks-panel" role="dialog" aria-modal="true" aria-labelledby="tracksTitle" tabindex="-1">
@@ -199,9 +213,10 @@
   <div class="toast" id="toast" hidden></div>
   <script src="./time-circuit-tempo-data.js"></script>
   <script src="./time-circuit-tempo.js?v=cockpit1"></script>
-  <script src="./time-circuit.js?v=drawer1"></script>
+  <script src="./time-circuit.js?v=app1"></script>
   <script src="./time-circuit-visual-upgrade.js?v=energy1"></script>
   <script src="./time-circuit-theme-system.js"></script>
   <script src="./future-past-store.js?v=discovery1"></script>
+  <script src="./time-circuit-app.js?v=app1"></script>
 </body>
 </html>
