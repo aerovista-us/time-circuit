@@ -90,6 +90,14 @@
                 <path id="speed" d="M-40 330 Q500 250 1040 330" fill="none" stroke="rgba(255,74,218,.30)" stroke-width="10" opacity=".42"></path>
               </svg>
             </div></div>
+            <div class="controls">
+              <button id="btnPrev" type="button">Prev</button>
+              <button id="btnPlay" type="button">Play</button>
+              <button id="btnNext" type="button">Next</button>
+              <button id="btnRestart" type="button">Restart</button>
+              <div class="range"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek position"><span id="tDur">0:00</span></div>
+              <div class="range small"><span>Vol</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
+            </div>
             <section id="tempoCircuit" class="tempo-circuit" aria-labelledby="tempoTitle">
               <div class="tempo-clock">
                 <div class="tempo-label" id="tempoTitle">TEMPO / BPM</div>
@@ -110,14 +118,6 @@
               <p class="tempo-note">Estimated BPM · pitch-safe speed adjustment.</p>
             </section>
           </div>
-            <div class="controls">
-              <button id="btnPrev" type="button">Prev</button>
-              <button id="btnPlay" type="button">Play</button>
-              <button id="btnNext" type="button">Next</button>
-              <button id="btnRestart" type="button">Restart</button>
-              <div class="range"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek position"><span id="tDur">0:00</span></div>
-              <div class="range small"><span>Vol</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
-            </div>
           <div class="cockpit-foot"><div class="meta"><div>Mode: <span id="mode">IDLE</span></div><div>Status: <span id="hook">ARMING...</span></div></div></div>
         </section>
 
