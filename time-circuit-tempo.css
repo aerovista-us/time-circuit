@@ -1,38 +1,83 @@
-/* Tempo Circuit cockpit — independent of the energy meter. */
-.tempo-circuit{display:grid;grid-template-columns:minmax(158px,.65fr) minmax(0,1.35fr);gap:12px 18px;align-items:center;margin-top:16px;padding:15px 18px;border:1px solid rgb(var(--signal-a-rgb)/.34);border-radius:14px;background:radial-gradient(ellipse at 0% 0%,rgb(var(--signal-a-rgb)/.09),transparent 60%),#0b0914;box-shadow:inset 0 0 24px #0005}
-.tempo-clock{position:relative;min-width:0;padding:12px 14px;border:1px solid rgb(var(--signal-a-rgb)/.25);border-radius:9px;background:#04070a;box-shadow:inset 0 0 16px #000}
-.tempo-label{font:800 10px/1.2 ui-monospace,monospace;letter-spacing:.16em;color:#a9b7c5}
-.tempo-clock-value{display:flex;align-items:baseline;gap:7px;margin:6px 0;color:var(--signal-a);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
-.tempo-clock-value strong{font-size:clamp(34px,4.2vw,54px);font-weight:800;line-height:1;letter-spacing:-.055em;text-shadow:0 0 18px rgb(var(--signal-a-rgb)/.35)}
-.tempo-clock-value span{font-size:12px;font-weight:800;letter-spacing:.1em}
-.tempo-source{display:block;color:#c6bdce;font-size:11px;line-height:1.4}
-.tempo-rate{display:inline-block;margin-top:8px;font:700 12px ui-monospace,monospace;color:var(--shop-accent,#ffce72)}
-.tempo-adjust{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:15px;min-width:0}
-.tempo-dial-art{--tempo-angle:0deg;width:80px;aspect-ratio:1;border-radius:50%;position:relative;border:1px solid #b5b9ce55;background:repeating-conic-gradient(from -135deg,#afb1c9 0deg 1deg,transparent 1deg 13.5deg),#100d1a;box-shadow:0 4px 14px #0007;isolation:isolate}
-.tempo-dial-art:before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#524a65,#171323 62%,#07060b);border:1px solid #ffffff25;box-shadow:inset 0 0 8px #000a}
-.tempo-dial-art span{position:absolute;inset:12px;transform:rotate(var(--tempo-angle));border-radius:50%;pointer-events:none}
-.tempo-dial-art span:after{content:"";position:absolute;left:calc(50% - 2px);top:2px;width:4px;height:17px;border-radius:3px;background:var(--shop-accent,#ffce72);box-shadow:0 0 10px #ffce7280}
-.tempo-controls{min-width:0;display:grid;gap:7px}
-.tempo-target-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.tempo-target-row label{flex:1;min-width:75px;font-size:11px;color:#dcd2e6;font-weight:750}
-.tempo-target-row button,.tempo-actions button{min-height:38px;border-radius:8px;border:1px solid #ffffff28;background:#191423;color:#fff;font-weight:750;cursor:pointer}
-.tempo-target-row button{width:38px;font-size:20px}
-#tempoTarget{width:77px;min-height:38px;padding:5px;border:1px solid rgb(var(--signal-a-rgb)/.35);border-radius:7px;background:#080710;color:#fff;text-align:center;font:800 18px ui-monospace,monospace;appearance:textfield}
+/* Unified cockpit — one instrument panel, no additional visualizer card. */
+.cockpit{padding:16px!important;min-width:0;display:grid;gap:12px;background:linear-gradient(135deg,#16131e,#090811 68%)!important;border-color:#68607866!important;box-shadow:0 20px 50px #0007!important}
+.cockpit-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid #ffffff12}
+.cockpit-head h2{margin:0!important;font:800 11px/1.3 ui-monospace,monospace!important;letter-spacing:.16em!important;color:#e3ddea!important}
+.cockpit-head>span{color:var(--signal-a);font:700 9px ui-monospace,monospace;letter-spacing:.12em}
+.cockpit .controls{margin:0!important;display:flex;align-items:center;gap:8px!important;flex-wrap:wrap}
+.cockpit .controls button{flex:0 0 auto;min-height:42px;padding-inline:14px}
+.cockpit .controls .range{min-width:150px;flex:1.5;order:0}
+.cockpit .controls .range.small{min-width:100px;flex:.65;order:0}
+.cockpit-main{display:grid;grid-template-columns:214px minmax(0,1fr);gap:12px;min-width:0;align-items:stretch}
+.cockpit-screen{display:flex;min-width:0;min-height:0}
+.cockpit-screen .viz{width:100%;min-height:0!important;flex:1;aspect-ratio:auto!important;max-height:none!important}
+.cockpit-screen .viz>svg:not(.viz-aux){position:absolute;inset:0;height:100%;width:100%}
+.tempo-circuit{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;margin:0;padding:10px;border:1px solid #ffffff15;border-radius:12px;background:linear-gradient(145deg,#25212a,#111019 62%);box-shadow:inset 0 0 24px #0005}
+.tempo-clock{position:relative;padding:10px 9px 8px;border:2px solid #3b343a;border-radius:6px;background:repeating-linear-gradient(0deg,#16080700 0px,#16080700 3px,#ff5f250b 4px),#100906;box-shadow:inset 0 0 14px #000,0 1px 0 #ffffff14}
+.tempo-label{font:800 10px/1.2 ui-monospace,monospace;letter-spacing:.17em;color:#ffbc94}
+.tempo-clock-value{display:flex;align-items:baseline;gap:6px;margin:5px 0;color:#ff7642;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.tempo-clock-value strong{font-size:clamp(30px,3.1vw,43px);font-weight:800;line-height:1;letter-spacing:-.06em;text-shadow:0 0 13px #ff4c3980}
+.tempo-clock-value span{font-size:10px;font-weight:800;letter-spacing:.09em}
+.tempo-clock-meta{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+.tempo-source{color:#e6bb9d;font-size:10px;line-height:1.4}
+.tempo-rate{font:700 11px ui-monospace,monospace;color:#ffc578}
+.tempo-adjust{display:grid;justify-items:center;gap:5px;min-width:0}
+.tempo-dial-art{--tempo-angle:0deg;width:min(100%,174px);aspect-ratio:1;position:relative;isolation:isolate;touch-action:none;user-select:none;cursor:grab;border-radius:50%;outline-offset:3px}
+.tempo-dial-art:active{cursor:grabbing}.tempo-dial-art[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.tempo-dial-face{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 6px #0009);pointer-events:none}
+.dial-bezel{fill:#0b0a10;stroke:#6b6577;stroke-width:2}
+.dial-arc{fill:none;stroke:#635b68;stroke-width:1}
+.dial-tick{stroke:#a6a0aa;stroke-width:1.3}.dial-tick.major{stroke:#eee8e0;stroke-width:2}
+.dial-disc{fill:#26232e;stroke:#827b87;stroke-width:2}
+.dial-inner{fill:#16141e;stroke:#403b4b;stroke-width:1}
+.dial-needle{transform-origin:90px 90px;transform:rotate(var(--tempo-angle));fill:#ffc574;filter:drop-shadow(0 0 3px #ffb75c99)}
+.dial-center{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none;gap:3px}
+.dial-center strong{font:800 30px/1 ui-monospace,monospace;color:#f8f3e7;font-variant-numeric:tabular-nums}
+.dial-center small{font:700 9px ui-monospace,monospace;letter-spacing:.14em;color:#c6becd}
+.dial-scale{position:absolute;left:15%;right:15%;bottom:4%;display:flex;justify-content:space-between;font:700 10px ui-monospace,monospace;color:#c4bacd;pointer-events:none}
+.tempo-dial-help{font-size:10px;line-height:1.3;text-align:center;margin:0;color:#c2b8cb}
+.tempo-controls{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-width:0;flex-wrap:wrap}
+.tempo-controls label{display:flex;align-items:center;gap:5px;font-size:10px;color:#ddd2e5;white-space:nowrap}
+#tempoTarget{width:57px;min-height:36px;padding:4px;border:1px solid #ffffff35;border-radius:6px;background:#080710;color:#fff;text-align:center;font:800 15px ui-monospace,monospace;appearance:textfield}
 #tempoTarget::-webkit-inner-spin-button,#tempoTarget::-webkit-outer-spin-button{appearance:none;margin:0}
-.tempo-slider-label{font-size:11px;color:#baafc7}
-#tempoDial{height:27px!important;margin:0;cursor:pointer;touch-action:pan-y}
-#tempoDial::-webkit-slider-thumb{width:22px!important;height:22px!important;margin-top:-9px!important}
-#tempoDial::-moz-range-thumb{width:20px!important;height:20px!important}
-.tempo-actions{display:flex;gap:7px;flex-wrap:wrap}
-.tempo-actions button{padding:7px 11px;font-size:12px}
-#tempo88{color:var(--shop-accent,#ffce72);border-color:#ffce7270}
-.tempo-actions button:hover:not(:disabled),.tempo-target-row button:hover:not(:disabled){background:#292139}
+#tempoReset{min-height:36px;padding:5px 8px;border:1px solid #ffffff29;border-radius:7px;background:#292430;color:#eee9f1;font-size:10px;font-weight:750;cursor:pointer}
+#tempoReset:hover:not(:disabled){background:#403747}
 .tempo-circuit button:disabled,.tempo-circuit input:disabled{opacity:.4;cursor:not-allowed}
-.tempo-state,.tempo-note{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45;color:#d9cfdf}
-.tempo-note{margin-top:-7px;font-size:10px;color:#afa5bb}
+.tempo-accessible-slider{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.tempo-accessible-slider:focus-visible{position:static!important;width:100%!important;height:24px!important;clip-path:none;overflow:visible}
+.tempo-state,.tempo-note{margin:0;text-align:center;font-size:10px;line-height:1.35;color:#d9cfdf}
+.tempo-note{color:#afa5bb;font-size:9px}
 .tempo-circuit[data-tempo-limited="true"] .tempo-state{color:#ffce72}
+.cockpit-foot{border-top:1px solid #ffffff12;padding-top:7px}
+.cockpit-foot .meta{margin:0!important;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;font-size:10px}
 .time-circuits{font-variant-numeric:tabular-nums}
-@media(max-width:660px){.tempo-circuit{grid-template-columns:1fr;padding:12px;gap:10px}.tempo-clock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px}.tempo-label{grid-column:1/-1}.tempo-clock-value{margin:3px 0}.tempo-clock-value strong{font-size:36px}.tempo-source{grid-column:1;grid-row:3}.tempo-rate{grid-column:2;grid-row:2;margin:0}.tempo-adjust{grid-template-columns:64px minmax(0,1fr);gap:9px}.tempo-dial-art{width:60px}.tempo-target-row label{flex-basis:100%}.tempo-target-row button,.tempo-actions button{min-height:44px}.tempo-state,.tempo-note{grid-column:1}.tempo-note{margin-top:-5px}}
-@media(max-width:350px){.tempo-adjust{grid-template-columns:1fr}.tempo-dial-art{display:none}}
-
-.tempo-dial-art{cursor:ns-resize;touch-action:none;user-select:none}.tempo-dial-art:active{cursor:grabbing}
+.merch-edit .cover{width:100%;max-width:180px;float:none;padding:4px;justify-self:center;margin:0 auto 10px}
+.merch-edit .cover img{width:100%;height:auto;aspect-ratio:4/3!important;object-fit:cover;object-position:50% 38%}
+@media(min-width:921px){.cockpit-main{min-height:362px}.cockpit-screen .viz{min-height:362px!important}.tempo-dial-art{width:174px}}
+@media(max-width:920px){.cockpit-main{grid-template-columns:200px minmax(0,1fr)}.cockpit-screen .viz{min-height:335px!important}}
+@media(max-width:660px){
+ .cockpit{padding:10px!important;gap:9px}
+ .cockpit-head h2{font-size:9px!important;letter-spacing:.08em!important}.cockpit-head>span{font-size:7px}
+ .cockpit .controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}
+ .cockpit .controls button{min-height:44px;padding-inline:5px!important;font-size:12px}
+ .cockpit .controls .range,.cockpit .controls .range.small{grid-column:1/-1;min-width:0!important;min-height:28px}
+ .cockpit-main{grid-template-columns:1fr;gap:9px}
+ .tempo-circuit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:7px 9px;align-items:center;padding:9px}
+ .tempo-clock{padding:9px 7px;align-self:center}
+ .tempo-clock-value strong{font-size:clamp(27px,8.5vw,39px)}.tempo-clock-value span{font-size:8px}
+ .tempo-clock-meta{display:grid;gap:4px}
+ .tempo-adjust{display:contents}
+ .tempo-dial-art{width:min(100%,155px);grid-column:2;grid-row:1/3;justify-self:center}
+ .dial-center strong{font-size:25px}.dial-center small{font-size:8px}.dial-scale{font-size:9px}
+ .tempo-dial-help{grid-column:2;grid-row:3;font-size:9px}
+ .tempo-controls{grid-column:1;grid-row:2/4;justify-content:flex-start;gap:4px}
+ .tempo-controls label{font-size:9px;flex-wrap:wrap;white-space:normal}
+ #tempoTarget{min-height:44px;width:51px;font-size:14px}#tempoReset{min-height:44px;font-size:10px}
+ .tempo-state,.tempo-note{grid-column:1/-1;text-align:left;font-size:9px}
+ .tempo-accessible-slider:focus-visible{grid-column:1/-1}
+ .cockpit-screen .viz{min-height:260px!important;aspect-ratio:4/3!important}
+ .cockpit-screen .viz-track-readout{max-width:52%}.cockpit-screen .viz-track-readout strong{font-size:9px!important}
+ .cockpit-screen .time-circuits{font-size:9px!important}
+ .cockpit-foot .meta{font-size:9px;gap:6px}
+}
+@media(max-width:350px){.tempo-circuit{padding:7px;gap:6px}.tempo-dial-art{width:128px;max-width:100%}.dial-center strong{font-size:22px}.tempo-clock-value strong{font-size:28px}.tempo-clock-value{gap:4px}.tempo-controls label{font-size:9px}.cockpit-screen .viz{min-height:230px!important}}
+@media(prefers-reduced-motion:reduce){.dial-needle{transition:none!important}}
