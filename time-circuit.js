@@ -109,7 +109,7 @@
 
   function renderPlaylist(){
     playlistEl.innerHTML=numberedTracks.map(track=>`<button type="button" class="track-button ${track===current?'active ':''}${track.playable?'':'pending'}" data-number="${track.number}" ${track===current?'aria-current="true"':''} ${track.playable?'':'disabled'}><strong>${escapeHtml(track.displayLabel||`${track.number} — ${track.title}`)}</strong><span class="sub">${escapeHtml(track.subtitle)} · ${escapeHtml(track.bpm)}${track.playable?'':' · MASTER PENDING'}</span></button>`).join('');
-    playlistEl.querySelectorAll('[data-number]').forEach(btn=>btn.addEventListener('click',()=>{const track=numberedTracks.find(t=>t.number===btn.dataset.number);if(track?.playable){loadTrack(track,true);playlistEl.querySelector(`[data-number="${track.number}"]`)?.focus({preventScroll:true});}}));
+    playlistEl.querySelectorAll('[data-number]').forEach(btn=>btn.addEventListener('click',()=>{const track=numberedTracks.find(t=>t.number===btn.dataset.number);if(track?.playable){loadTrack(track,true);if(!document.getElementById('view-listen').classList.contains('active')){setView('listen');$('tracksToggle').focus({preventScroll:true});}else playlistEl.querySelector(`[data-number="${track.number}"]`)?.focus({preventScroll:true});}}));
   }
 
   function renderArchive(){
@@ -121,7 +121,7 @@
   function viewFromUrl(){const fragment=location.hash.slice(1);if(fragment==='collection')return 'store';if(validViews.has(fragment))return fragment;const params=new URLSearchParams(location.search);return params.has('checkout')?'store':'listen';}
   const tracksDrawer=$('trackDrawer'),tracksPanel=tracksDrawer.querySelector('.tracks-panel');
   const trackTriggers=[$('tracksToggle'),$('tracksNav')];
-  let trackReturnFocus=null,trackScrollLock=null;
+  let trackReturnFocus=null,trackScrollLock=null,trackBackground=[];
   function tracksOpen(){return tracksDrawer.getAttribute('aria-hidden')==='false';}
   function openTracks(trigger){
     if(tracksOpen())return;
@@ -129,11 +129,12 @@
     trackReturnFocus=trigger;trackScrollLock=document.body.style.overflow;
     document.body.style.overflow='hidden';tracksDrawer.inert=false;tracksDrawer.setAttribute('aria-hidden','false');
     trackTriggers.forEach(b=>b.setAttribute('aria-expanded','true'));
+    trackBackground=[...document.querySelectorAll('body > header,body > nav,body > main,body > footer')].filter(el=>!el.inert);trackBackground.forEach(el=>{el.inert=true;});
     const active=playlistEl.querySelector('[aria-current="true"]');(active||$('tracksClose')).focus({preventScroll:true});active?.scrollIntoView({block:'nearest'});
   }
   function closeTracks(restore=true){
     if(!tracksOpen())return;
-    const prior=trackReturnFocus;trackReturnFocus=null;
+    const prior=trackReturnFocus;trackReturnFocus=null;trackBackground.forEach(el=>{el.inert=false;});trackBackground=[];
     if(restore&&prior?.isConnected&&prior.getClientRects().length)prior.focus({preventScroll:true});
     else if(tracksDrawer.contains(document.activeElement))document.activeElement.blur();
     tracksDrawer.setAttribute('aria-hidden','true');tracksDrawer.inert=true;
