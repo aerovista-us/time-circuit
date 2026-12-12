@@ -4,7 +4,7 @@
   const MANIFEST_URL = './store.json';
   const CART_KEY = 'time_circuit_future_past_cart_v1';
   const previewDesigns = [
-    { id:'rebel', name:'Eighty-Eight Rebel', images:['./images/products/marty.png','./images/marty.png'], note:"Future's Past hoodie design // TC-01" },
+    { id:'rebel', name:'Eighty-Eight Rebel', images:['./images/products/marty-approved.webp','./images/marty.png'], note:"Future's Past hoodie design // TC-01" },
     { id:'bruiser', name:'Full Cab Bruiser', images:['./images/products/biff.png','./images/biff.png'], note:"Future's Past hoodie design // TC-02" },
     { id:'professor', name:'Flux Professor', images:['./images/products/flux.png','./images/flux.png'], note:"Future's Past hoodie design // TC-03" },
     { id:'queen', name:'Paradox Queen', images:['./images/products/paradox.png','./images/chick.png'], note:"Future's Past hoodie design // TC-04" },
@@ -12,13 +12,16 @@
     { id:'roads', name:"Where We're Going", images:['./images/www.png'], note:"Future's Past hoodie design // archive variant" }
   ];
 
-  const productMockups = [
-    { tokens:['eighty-eight rebel','eighty eight rebel','tc-01'], image:'./images/products/marty.png' },
-    { tokens:['full cab bruiser','tc-02'], image:'./images/products/biff.png' },
-    { tokens:['flux professor','tc-03'], image:'./images/products/flux.png' },
-    { tokens:['paradox queen','tc-04'], image:'./images/products/paradox.png' },
-    { tokens:['circuit professor'], image:'./images/products/doc.png' }
-  ];
+  // Presentation-only overrides keyed by approved canonical product IDs.
+  const galleryDesignIds = Object.freeze({
+    avp_c8fb4550893f443f994d759320e61bee:'rebel',
+    avp_52448bdde58f457183d8349a4a107f2f:'bruiser',
+    avp_c96e26288fea4518bcd71891c3b044a7:'professor',
+    avp_a5b527c86acc49699e6be7d2def8e737:'queen',
+    avp_1b4188287b7b4e67b3aa56f2d2a42723:'doc'
+  });
+  const printArtwork = new Set(previewDesigns.filter(d=>d.images.length>1).map(d=>d.images[1]));
+  const galleryLabel = (src,index) => printArtwork.has(src) ? 'Design detail' : index===0 ? 'Hoodie' : 'Image '+(index+1);
 
   const normalize = value => String(value ?? '').replace(/[’‘]/g,"'").trim().toLowerCase();
   const values = value => Array.isArray(value) ? value.map(normalize) : [normalize(value)];
@@ -86,10 +89,9 @@
   function productDescription(product){return product.presentation?.description||product.description||"Future's Past hoodie // Time Circuit capsule";}
 
   function productImages(product){
-    const identity=normalize([productTitle(product),product.name,product.title,product.presentation?.badge,...(Array.isArray(product.tags)?product.tags:[])].join(' '));
-    const mockup=productMockups.find(entry=>entry.tokens.some(token=>identity.includes(token)))?.image;
+    const design=Object.hasOwn(galleryDesignIds,product.id)?previewDesigns.find(d=>d.id===galleryDesignIds[product.id]):null;
     const supplied=[product.image,...(Array.isArray(product.images)?product.images:[])].filter(Boolean);
-    return [...new Set([mockup,...supplied].filter(Boolean))];
+    return [...new Set(design?design.images:supplied)];
   }
 
   function productImage(product){return productImages(product)[0]||'./images/flux.png';}
@@ -98,14 +100,14 @@
     const list=[...new Set((images||[]).filter(Boolean))];
     const safeTitle=escapeHtml(title);
     if(!list.length)return '<div class="product-art"><img src="./images/flux.png" alt=""></div>';
-    const thumbs=list.length>1?`<div class="product-thumbs" aria-label="${safeTitle} product images">${list.map((src,index)=>`<button class="product-thumb${index===0?' active':''}" type="button" data-gallery-image="${escapeHtml(src)}" aria-pressed="${index===0?'true':'false'}" aria-label="Show image ${index+1} of ${list.length}"><img src="${escapeHtml(src)}" alt="" loading="lazy"></button>`).join('')}</div>`:'';
+    const thumbs=list.length>1?`<div class="product-thumbs" aria-label="${safeTitle} product images">${list.map((src,index)=>`<button class="product-thumb${index===0?' active':''}" type="button" data-gallery-image="${escapeHtml(src)}" aria-pressed="${index===0?'true':'false'}" aria-label="Show ${galleryLabel(src,index)}"><img src="${escapeHtml(src)}" alt="" loading="lazy"><span>${galleryLabel(src,index)}</span></button>`).join('')}</div>`:'';
     return `<div class="product-gallery"><div class="product-art"><img data-gallery-main src="${escapeHtml(list[0])}" alt="${safeTitle}" loading="lazy"></div>${thumbs}</div>`;
   }
 
   function injectGalleryStyles(){
     if(document.getElementById('tcProductGalleryStyles'))return;
     const style=document.createElement('style');style.id='tcProductGalleryStyles';
-    style.textContent='.product-gallery{display:grid;background:#020408}.product-thumbs{display:flex;gap:8px;padding:0 18px 14px;background:#020408}.product-thumb{width:58px;height:58px;padding:3px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.03);cursor:pointer;transition:.18s}.product-thumb:hover,.product-thumb.active{border-color:rgba(255,153,88,.68);background:rgba(255,153,88,.08)}.product-thumb img{width:100%;height:100%;object-fit:contain}@media(max-width:580px){.product-thumbs{padding:0 14px 12px}.product-thumb{width:50px;height:50px}}';
+    style.textContent='.product-gallery{display:grid;background:#101116;min-width:0}.product-gallery .product-art{background:#15161c!important;aspect-ratio:1/1!important;min-width:0}.product-gallery .product-art img{opacity:1;filter:none;object-fit:contain;max-height:100%;min-width:0}.product-thumbs{display:flex;gap:8px;padding:8px 12px 12px;background:#101116}.product-thumb{display:flex;align-items:center;gap:7px;min-height:52px;padding:4px 8px;border:1px solid #ffffff28;border-radius:8px;background:#191b22;color:#ddd;font:650 11px/1.2 system-ui,sans-serif;cursor:pointer;flex:1;min-width:0}.product-thumb img{width:38px;height:38px;object-fit:contain;flex-shrink:0}.product-thumb:hover,.product-thumb.active{border-color:#ffce72;color:#ffe3b0;background:#2b2630}.product-thumb:focus-visible{outline:2px solid #ffce72;outline-offset:2px}.product-card :is(button,select){scroll-margin-bottom:120px}@media(max-width:350px){.product-thumb{padding:4px;gap:4px;font-size:10px}.product-thumb img{width:32px;height:32px}}';
     document.head.appendChild(style);
   }
 
@@ -115,6 +117,7 @@
       if(!main)return;
       card.querySelectorAll('[data-gallery-image]').forEach(button=>button.addEventListener('click',()=>{
         main.src=button.dataset.galleryImage;
+        main.alt=card.querySelector('h2')?.textContent+' — '+galleryLabel(button.dataset.galleryImage,0);
         card.querySelectorAll('[data-gallery-image]').forEach(other=>{
           const active=other===button;other.classList.toggle('active',active);other.setAttribute('aria-pressed',String(active));
         });
@@ -190,7 +193,7 @@
   function renderCart(){
     const items=$('cartItems'),empty=$('cartEmpty'),summary=$('cartSummary'),subtotal=$('cartSubtotal'),count=$('bagCount');if(!items||!empty||!summary||!subtotal||!count)return;
     count.textContent=String(state.cart.reduce((sum,line)=>sum+(Number(line.quantity)||0),0));
-    items.innerHTML=state.cart.map((line,index)=>`<div class="cart-line"><img src="${escapeHtml(line.image)}" alt=""><div><strong>${escapeHtml(line.title)}</strong><span>${escapeHtml(line.variantLabel)} · Qty ${Number(line.quantity)||1}</span></div><button class="cart-remove" type="button" data-remove-cart="${index}" aria-label="Remove ${escapeHtml(line.title)}">×</button></div>`).join('');
+    items.innerHTML=state.cart.map((line,index)=>`<div class="cart-line"><img src="${escapeHtml(state.products.find(p=>p.id===line.productId)?productImage(state.products.find(p=>p.id===line.productId)):line.image)}" alt=""><div><strong>${escapeHtml(line.title)}</strong><span>${escapeHtml(line.variantLabel)} · Qty ${Number(line.quantity)||1}</span></div><button class="cart-remove" type="button" data-remove-cart="${index}" aria-label="Remove ${escapeHtml(line.title)}">×</button></div>`).join('');
     items.querySelectorAll('[data-remove-cart]').forEach(button=>button.addEventListener('click',()=>removeCartLine(Number(button.dataset.removeCart))));
     const hasItems=state.cart.length>0;empty.hidden=hasItems;summary.hidden=!hasItems;
     const checkout=$('checkoutButton');if(checkout){checkout.disabled=!hasItems||!state.checkoutEnabled||state.busy||state.paymentPending;checkout.textContent=state.paymentPending?'Payment verification pending':state.busy?'Contacting Commerce…':!state.checkoutEnabled?'Checkout temporarily unavailable':state.quote?'Continue to secure payment':'Review checkout';}

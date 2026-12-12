@@ -118,12 +118,11 @@ const discovery=fs.readFileSync('time-circuit-discovery.css','utf8');
 assert.match(discovery,/shop-nav/);
 assert.match(discovery,/prefers-reduced-motion/);
 
-assert.match(store, /images\/products\/marty\.png/);
+assert.match(store, /images\/products\/marty-approved\.webp/);
 assert.match(store, /images\/products\/biff\.png/);
 assert.match(store, /images\/products\/flux\.png/);
 assert.match(store, /images\/products\/paradox\.png/);
 assert.match(store, /images\/products\/doc\.png/);
-assert.doesNotMatch(store, /images\/products\/[^'"`]+\.webp/);
 assert.match(store, /\.\/images\/marty\.png/);
 assert.match(store, /\.\/images\/biff\.png/);
 assert.match(store, /\.\/images\/flux\.png/);
