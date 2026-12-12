@@ -92,6 +92,7 @@
   function updateTrackUI(){
     title.textContent=current.title.toUpperCase();description.textContent=current.description;badgeBpm.textContent=current.bpm;badgeLane.textContent=current.number;
     const n=numberedTracks.indexOf(current);nowPlaying.textContent=n>=0?`Now playing: ${current.number}`:`Archive playback: ${current.number}`;trackCount.textContent=n>=0?`${n+1} / ${numberedTracks.length}`:'ARCHIVE';
+    $('drawerCurrentTitle').textContent=current.title;$('trackToggleCount').textContent=n>=0?`${n+1} / ${numberedTracks.length}`:'ARC';
     document.title=`${current.title} — The Time Circuit | EchoVerse Audio`;updateMediaSession();renderPlaylist();
   }
 
@@ -107,8 +108,8 @@
   function moveNumbered(step,autoplay=!audio.paused){loadTrack(nextNumbered(step),autoplay);}
 
   function renderPlaylist(){
-    playlistEl.innerHTML=numberedTracks.map(track=>`<button type="button" class="track-button ${track===current?'active ':''}${track.playable?'':'pending'}" data-number="${track.number}" ${track.playable?'':'disabled'}><strong>${escapeHtml(track.displayLabel||`${track.number} — ${track.title}`)}</strong><span class="sub">${escapeHtml(track.subtitle)} · ${escapeHtml(track.bpm)}${track.playable?'':' · MASTER PENDING'}</span></button>`).join('');
-    playlistEl.querySelectorAll('[data-number]').forEach(btn=>btn.addEventListener('click',()=>{const track=numberedTracks.find(t=>t.number===btn.dataset.number);if(track?.playable)loadTrack(track,true);}));
+    playlistEl.innerHTML=numberedTracks.map(track=>`<button type="button" class="track-button ${track===current?'active ':''}${track.playable?'':'pending'}" data-number="${track.number}" ${track===current?'aria-current="true"':''} ${track.playable?'':'disabled'}><strong>${escapeHtml(track.displayLabel||`${track.number} — ${track.title}`)}</strong><span class="sub">${escapeHtml(track.subtitle)} · ${escapeHtml(track.bpm)}${track.playable?'':' · MASTER PENDING'}</span></button>`).join('');
+    playlistEl.querySelectorAll('[data-number]').forEach(btn=>btn.addEventListener('click',()=>{const track=numberedTracks.find(t=>t.number===btn.dataset.number);if(track?.playable){loadTrack(track,true);if(!document.getElementById('view-listen').classList.contains('active')){setView('listen');$('tracksToggle').focus({preventScroll:true});}else playlistEl.querySelector(`[data-number="${track.number}"]`)?.focus({preventScroll:true});}}));
   }
 
   function renderArchive(){
@@ -118,8 +119,43 @@
 
   const validViews=new Set(['listen','archive','store']);
   function viewFromUrl(){const fragment=location.hash.slice(1);if(fragment==='collection')return 'store';if(validViews.has(fragment))return fragment;const params=new URLSearchParams(location.search);return params.has('checkout')?'store':'listen';}
+  const tracksDrawer=$('trackDrawer'),tracksPanel=tracksDrawer.querySelector('.tracks-panel');
+  const trackTriggers=[$('tracksToggle'),$('tracksNav')];
+  let trackReturnFocus=null,trackScrollLock=null,trackBackground=[];
+  function tracksOpen(){return tracksDrawer.getAttribute('aria-hidden')==='false';}
+  function openTracks(trigger){
+    if(tracksOpen())return;
+    if($('cartDrawer')?.getAttribute('aria-hidden')==='false')$('cartClose')?.click();
+    trackReturnFocus=trigger;trackScrollLock=document.body.style.overflow;
+    document.body.style.overflow='hidden';tracksDrawer.inert=false;tracksDrawer.setAttribute('aria-hidden','false');
+    trackTriggers.forEach(b=>b.setAttribute('aria-expanded','true'));
+    trackBackground=[...document.querySelectorAll('body > header,body > nav,body > main,body > footer')].filter(el=>!el.inert);trackBackground.forEach(el=>{el.inert=true;});
+    const active=playlistEl.querySelector('[aria-current="true"]');(active||$('tracksClose')).focus({preventScroll:true});active?.scrollIntoView({block:'nearest'});
+  }
+  function closeTracks(restore=true){
+    if(!tracksOpen())return;
+    const prior=trackReturnFocus;trackReturnFocus=null;trackBackground.forEach(el=>{el.inert=false;});trackBackground=[];
+    if(restore&&prior?.isConnected&&prior.getClientRects().length)prior.focus({preventScroll:true});
+    else if(tracksDrawer.contains(document.activeElement))document.activeElement.blur();
+    tracksDrawer.setAttribute('aria-hidden','true');tracksDrawer.inert=true;
+    trackTriggers.forEach(b=>b.setAttribute('aria-expanded','false'));
+    document.body.style.overflow=trackScrollLock??'';trackScrollLock=null;
+  }
+  trackTriggers.forEach(b=>b.addEventListener('click',()=>{if(tracksOpen())closeTracks();else openTracks(b);}));
+  $('tracksClose').addEventListener('click',()=>closeTracks());$('tracksScrim').addEventListener('click',()=>closeTracks());
+  tracksDrawer.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeTracks();return;}
+    if(e.key!=='Tab')return;
+    const nodes=[...tracksPanel.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled)')];
+    if(!nodes.length)return;
+    const first=nodes[0],last=nodes[nodes.length-1];
+    if(e.shiftKey&&(document.activeElement===first||!tracksPanel.contains(document.activeElement))){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&(document.activeElement===last||!tracksPanel.contains(document.activeElement))){e.preventDefault();first.focus();}
+  });
+  $('bagButton')?.addEventListener('click',()=>closeTracks(false),true);
   function setView(name,{historyMode='push',scroll=true}={}){
     if(!validViews.has(name))return;
+    closeTracks(false);
     document.querySelectorAll('[data-view]').forEach(b=>{const active=b.dataset.view===name;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     document.querySelectorAll('[data-view-panel]').forEach(p=>p.classList.toggle('active',p.dataset.viewPanel===name));
     if(historyMode==='push'&&location.hash!=='#'+name){const url=new URL(location.href);url.hash=name;history.pushState(null,'',url);}

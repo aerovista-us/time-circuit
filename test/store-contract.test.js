@@ -156,3 +156,10 @@ assert(measure(.65,.65,.65)>100);
 assert(measure(.9,.9,.9)>measure(.65,.65,.65));
 assert.match(visualUpgrade,/const visualEnergy=clamp\(energySmooth\+idleBreath\)/);
 assert.match(visualUpgrade,/92\+clamp\(energySmooth\)\*34/);
+
+assert.match(html,/id="tracksNav"[^>]*aria-controls="trackDrawer"/);
+assert.match(html,/id="tracksToggle"[^>]*aria-expanded="false"/);
+assert.match(html,/id="trackDrawer" aria-hidden="true" inert/);
+assert.equal((html.match(/id="playlist"/g)||[]).length,1);
+assert.match(html.slice(html.indexOf('id="trackDrawer"')), /id="playlist"/);
+assert.match(player,/function openTracks/);assert.match(player,/function closeTracks/);assert.match(player,/trackBackground/);
