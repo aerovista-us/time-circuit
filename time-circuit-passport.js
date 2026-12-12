@@ -9,7 +9,7 @@
   if(!value||value.version!==VERSION||typeof value.id!=='string'||!/^TC-[A-F0-9]{12}$/.test(value.id)||!Number.isSafeInteger(value.jumps)||value.jumps<1||value.jumps>MAX||!Array.isArray(value.visited)||value.visited.length<1||value.visited.length>5)return null;
   const visited=[...new Set(value.visited)];
   if(visited.length!==value.visited.length||visited.some(x=>!IDS.includes(x))||visited.length>value.jumps||visited[0]!=='1985'||!visited.includes(value.last)||(visited.includes('lost')&&!IDS.slice(0,4).every(x=>visited.includes(x))))return null;
-  return {version:VERSION,id:value.id,jumps:value.jumps,visited,last:value.last};
+  return {version:VERSION,id:value.id,jumps:value.jumps,visited,last:value.last,...(value.originComplete===true&&IDS.every(x=>visited.includes(x))?{originComplete:true}:{})};
  }
  function achievements(record){
   if(!record)return [];
@@ -17,6 +17,7 @@
   if(IDS.slice(0,4).every(x=>record.visited.includes(x)))result.push('Chrononaut');
   if(record.visited.includes('lost'))result.push('Paradox Survivor');
   if(IDS.every(x=>record.visited.includes(x)))result.push('Master of Time');
+  if(record.originComplete===true&&IDS.every(x=>record.visited.includes(x)))result.push('Origin Witness');
   return result;
  }
  function createLedger(storage,idFactory){
@@ -33,8 +34,9 @@
    if(id==='lost'&&!IDS.slice(0,4).every(x=>record.visited.includes(x)))return snapshot();
    record={...record,jumps:Math.min(MAX,record.jumps+1),visited:[...new Set([...record.visited,id])],last:id};save();return snapshot();
   }
+  function completeOrigin(){if(!record||!IDS.every(x=>record.visited.includes(x)))return snapshot();if(!record.originComplete){record={...record,originComplete:true};save();}return snapshot();}
   function clear(){try{storage.removeItem(KEY);record=null;persistent=true;return true;}catch{persistent=false;return false;}}
-  return {snapshot,arrive,clear,sync,isPersistent:()=>persistent};
+  return {snapshot,arrive,completeOrigin,clear,sync,isPersistent:()=>persistent};
  }
  function mount(root){
   const d=root.document,feed=root.TimeCircuitFeed,definitions=root.TimeCircuitDestinations;
@@ -44,14 +46,15 @@
   const trigger=d.createElement('button');trigger.type='button';trigger.id='passportTrigger';trigger.className='passport-trigger';trigger.hidden=true;trigger.textContent='Traveler record';trigger.setAttribute('aria-haspopup','dialog');
   const group=d.querySelector('.flight-details');(group||d.querySelector('.flight-promotions'))?.before(trigger);
   const dialog=d.createElement('dialog');dialog.id='travelerPassport';dialog.className='traveler-passport';dialog.setAttribute('aria-labelledby','passportTitle');
-  dialog.innerHTML='<div class="passport-head"><div><p class="passport-kicker">TIME CIRCUIT / TRAVEL RECORD</p><h2 id="passportTitle">Temporal Passport</h2></div><button type="button" id="passportClose" aria-label="Close traveler record">×</button></div><div class="passport-stats"><div><span>Traveler ID</span><strong id="passportId"></strong></div><div><span>Classification</span><strong id="passportRank"></strong></div><div><span>Successful jumps</span><strong id="passportCount"></strong></div><div><span>Known destinations</span><strong id="passportKnown"></strong></div></div><h3>Recorded destinations</h3><ul id="passportPlaces"></ul><h3>Achievements</h3><ul id="passportBadges"></ul><p id="passportStorage" role="status"></p><details class="passport-settings"><summary>Manage local record</summary><p>This record stays in this browser. Clearing it removes discoveries, achievements and recovered transmissions, not purchases or other preferences.</p><button type="button" id="passportClear">Clear traveler record</button><div id="passportConfirm" hidden><p>Clear all local traveler discoveries?</p><button type="button" id="passportClearYes">Clear record</button><button type="button" id="passportClearNo">Keep record</button></div></details>';
+  dialog.innerHTML='<div class="passport-head"><div><p class="passport-kicker">TIME CIRCUIT / TRAVEL RECORD</p><h2 id="passportTitle">Temporal Passport</h2></div><button type="button" id="passportClose" aria-label="Close traveler record">×</button></div><div class="passport-stats"><div><span>Traveler ID</span><strong id="passportId"></strong></div><div><span>Classification</span><strong id="passportRank"></strong></div><div><span>Successful jumps</span><strong id="passportCount"></strong></div><div><span>Known destinations</span><strong id="passportKnown"></strong></div></div><h3>Recorded destinations</h3><ul id="passportPlaces"></ul><h3>Achievements</h3><ul id="passportBadges"></ul><p id="passportStorage" role="status"></p><details class="passport-settings"><summary>Manage local record</summary><p>This record stays in this browser. Clearing it removes discoveries, achievements, recovered transmissions and the final encounter, not purchases or other preferences.</p><button type="button" id="passportClear">Clear traveler record</button><div id="passportConfirm" hidden><p>Clear all local traveler discoveries?</p><button type="button" id="passportClearYes">Clear record</button><button type="button" id="passportClearNo">Keep record</button></div></details>';
   d.body.append(dialog);
   const archive=root.TimeCircuitArchive?.mount(root,dialog);
+  const origin=root.TimeCircuitOrigin?.mount(root,dialog,()=>{const r=ledger.completeOrigin();refresh();return r;});
   const $=id=>d.getElementById(id);
   let opener=null;
   function item(text,kind){const li=d.createElement('li');li.textContent=text;li.className=kind;return li;}
   function refresh(){
-   const r=ledger.snapshot();trigger.hidden=!r;archive?.refresh(r);
+   const r=ledger.snapshot();trigger.hidden=!r;archive?.refresh(r);origin?.refresh(r);
    if(!r){for(const id of ['passportId','passportCount','passportKnown','passportRank','passportPlaces','passportBadges','passportStorage'])$(id).replaceChildren();if(dialog.open)dialog.close();return;}
    $('passportId').textContent=r.id;$('passportCount').textContent=String(r.jumps);$('passportKnown').textContent=r.visited.length+' / ?';
    const badges=achievements(r);$('passportRank').textContent=badges.at(-1);

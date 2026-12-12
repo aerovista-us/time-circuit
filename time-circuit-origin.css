@@ -1,0 +1,20 @@
+.origin-chapter[hidden],.origin-chapter [hidden]{display:none!important}
+.origin-chapter{margin-top:16px;padding:12px;background:#0b151d;border:1px solid #a7e2cd44;border-radius:10px}
+.origin-chapter h3{margin-top:0}.origin-chapter p{font-size:12px;line-height:1.6;color:#c5d9d4}
+#originFragments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#originFragments button{font:650 11px/1.35 ui-monospace,monospace;overflow-wrap:anywhere}
+#originFragments button:disabled{opacity:.5;cursor:default}
+#originSequence{padding-left:22px;font:700 12px/1.5 ui-monospace,monospace;color:#f2d4a1}
+.origin-actions{display:flex;flex-wrap:wrap;gap:6px}
+.origin-chapter button:disabled{opacity:.5}
+#originFollow{border-color:#e2c28a;color:#ffe6b6;background:#332e29}
+#originEncounter{margin-top:14px;border-top:1px solid #a7e2cd44;padding-top:12px}
+.origin-scene{border-radius:8px;overflow:hidden}.origin-scene svg{display:block;width:100%;height:auto}
+.origin-orbit{transform-origin:240px 120px;animation:origin-orbit 18s linear infinite}
+@keyframes origin-orbit{to{transform:rotate(360deg)}}
+.origin-chapter .origin-kicker{font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.16em;color:#e9c58b}
+#originTitle{font-size:22px;margin:5px 0;color:#d9f8ef}
+.origin-chapter .origin-message{white-space:pre-wrap;font:500 13px/1.7 ui-monospace,monospace;color:#b9e6d8}
+#originComplete,#originBack{margin:4px 4px 0 0}
+@media(prefers-reduced-motion:reduce){.origin-orbit{animation:none!important}}
+@media(max-width:350px){#originFragments{grid-template-columns:minmax(0,1fr)}.origin-chapter{padding:8px}}
