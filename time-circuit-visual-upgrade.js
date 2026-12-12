@@ -91,6 +91,8 @@
         <circle id="tcOrbitB" cx="500" cy="180" r="145" fill="none" stroke="rgba(255,154,77,.22)" stroke-width="1" stroke-dasharray="3 14 23 10"></circle>
         <path id="tcWaveGhostA" fill="none" stroke="rgba(255,68,214,.34)" stroke-width="6" opacity=".4" filter="url(#tcDeepGlow)"></path>
         <path id="tcWaveGhostB" fill="none" stroke="rgba(82,236,255,.28)" stroke-width="10" opacity=".24" filter="url(#tcDeepGlow)"></path>
+        <g id="tcStudioSpectrum" aria-hidden="true"></g>
+        <path id="tcStudioWave" fill="none" stroke="url(#tcSpectrumGradient)" stroke-width="3" vector-effect="non-scaling-stroke"></path>
         <path id="tcSpectrumPath" fill="none" stroke="url(#tcSpectrumGradient)" stroke-width="2.5" opacity=".9" filter="url(#tcDeepGlow)"></path>
       </svg>
       <div class="viz-track-readout" aria-hidden="true">
@@ -130,6 +132,32 @@
   const signalState = document.getElementById('vizSignalState');
   const beatLamp = document.getElementById('vizBeatLamp');
 
+  // Scene changes affect presentation only, never audio or tempo.
+  const scenes=['flux','spectrum','waveform'];
+  const sceneButton=document.getElementById('vizScene'),hudButton=document.getElementById('vizHud');
+  const sceneNames={flux:'Flux',spectrum:'Spectrum',waveform:'Waveform'};
+  let scene='flux',hud=true;
+  try{const saved=JSON.parse(localStorage.getItem('tc_visual_studio_v1')||'{}');if(scenes.includes(saved.scene))scene=saved.scene;if(typeof saved.hud==='boolean')hud=saved.hud;}catch{}
+  function applyScene(){
+    viz.dataset.scene=scene;viz.classList.toggle('hud-off',!hud);
+    sceneButton.textContent=sceneNames[scene]+' ↻';sceneButton.setAttribute('aria-label','Visualizer scene: '+sceneNames[scene]+'. Activate to change.');
+    hudButton.setAttribute('aria-pressed',String(hud));
+    try{localStorage.setItem('tc_visual_studio_v1',JSON.stringify({scene,hud}));}catch{}
+  }
+  sceneButton.addEventListener('click',()=>{scene=scenes[(scenes.indexOf(scene)+1)%scenes.length];applyScene();});
+  hudButton.addEventListener('click',()=>{hud=!hud;applyScene();});
+  applyScene();
+  const studioSpectrum=document.getElementById('tcStudioSpectrum'),studioWave=document.getElementById('tcStudioWave');
+  const columns=Array.from({length:48},(_,i)=>{
+    const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x',String(36+i*19.35));rect.setAttribute('width','12');rect.setAttribute('rx','3');
+    rect.setAttribute('y','322');rect.setAttribute('height','2');rect.setAttribute('fill','url(#tcSpectrumGradient)');
+    studioSpectrum.appendChild(rect);return rect;
+  });
+  const columnLevels=new Float32Array(columns.length);
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=true,lastFrame=-Infinity;
+  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;}).observe(viz);
   let localFreq = null;
   let localTime = null;
   let boundAnalyser = null;
@@ -205,19 +233,20 @@
 
   function renderSignalFrame(now){
     requestAnimationFrame(renderSignalFrame);
-    if(!viz) return;
+    if(!viz||document.hidden||!visible||now-lastFrame<(reducedMotion.matches?100:32)) return;
+    lastFrame=now;
 
     const analyser=bindAnalyzer();
     const playing=!!audio && !audio.paused && !audio.ended;
 
-    let lowTarget=.035,midTarget=.025,highTarget=.018;
+    let lowTarget=0,midTarget=0,highTarget=0;
     if(analyser && localFreq && localTime){
       analyser.getByteFrequencyData(localFreq);
       analyser.getByteTimeDomainData(localTime);
       lowTarget=frequencyBand(28,180,analyser);
       midTarget=frequencyBand(180,2600,analyser);
       highTarget=frequencyBand(2600,14500,analyser);
-      if(!playing){lowTarget*=.20;midTarget*=.18;highTarget*=.14;}
+      if(!playing){lowTarget=0;midTarget=0;highTarget=0;}
     }
 
     lowSmooth=smooth(lowSmooth,lowTarget,.34,.075);
@@ -245,16 +274,26 @@
     viz.style.setProperty('--tc-energy',visualEnergy.toFixed(3));
     viz.style.setProperty('--tc-beat',beatPulse.toFixed(3));
 
-    if(spectrumPath && analyser) spectrumPath.setAttribute('d',spectrumLine(analyser));
-    if(ghostA && localTime) ghostA.setAttribute('d',waveformPath(292,38+visualEnergy*56,.5));
-    if(ghostB && localTime) ghostB.setAttribute('d',waveformPath(292,26+visualEnergy*40,2.1));
+    if(scene==='spectrum'){
+      columns.forEach((bar,i)=>{
+        const target=playing&&analyser?Math.pow(logSpectrumValue(i/(columns.length-1),analyser),.85):0;
+        columnLevels[i]=smooth(columnLevels[i],target,.45,.17);
+        const height=2+columnLevels[i]*205;
+        bar.setAttribute('height',height.toFixed(1));bar.setAttribute('y',(322-height).toFixed(1));
+      });
+    }else if(scene==='waveform'){
+      studioWave.setAttribute('d',playing&&localTime?waveformPath(210,reducedMotion.matches?65:105):'M 0 210 L 1000 210');
+    }
+    if(scene==='flux' && spectrumPath && analyser) spectrumPath.setAttribute('d',spectrumLine(analyser));
+    if(scene==='flux' && ghostA && localTime) ghostA.setAttribute('d',waveformPath(292,38+visualEnergy*56,.5));
+    if(scene==='flux' && ghostB && localTime) ghostB.setAttribute('d',waveformPath(292,26+visualEnergy*40,2.1));
 
     const outerR=82+visualEnergy*34+beatPulse*18;
     const innerR=48+midSmooth*24+beatPulse*9;
     if(pulseOuter){pulseOuter.setAttribute('r',outerR.toFixed(1));pulseOuter.setAttribute('opacity',(.25+visualEnergy*.58+beatPulse*.15).toFixed(2));}
     if(pulseInner){pulseInner.setAttribute('r',innerR.toFixed(1));pulseInner.setAttribute('opacity',(.30+midSmooth*.55).toFixed(2));}
-    if(orbitA) orbitA.setAttribute('transform',`rotate(${(now*.012)%360} 500 180)`);
-    if(orbitB) orbitB.setAttribute('transform',`rotate(${(-now*.007)%360} 500 180)`);
+    if(orbitA && !reducedMotion.matches) orbitA.setAttribute('transform',`rotate(${(now*.012)%360} 500 180)`);
+    if(orbitB && !reducedMotion.matches) orbitB.setAttribute('transform',`rotate(${(-now*.007)%360} 500 180)`);
 
     const bassPct=Math.round(clamp(lowSmooth*1.55)*100);
     const midPct=Math.round(clamp(midSmooth*1.75)*100);

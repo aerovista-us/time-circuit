@@ -168,7 +168,11 @@
 
   btnPlay.addEventListener('click',()=>audio.paused?playCurrent():audio.pause());btnPrev.addEventListener('click',()=>moveNumbered(-1));btnNext.addEventListener('click',()=>moveNumbered(1));btnRestart.addEventListener('click',()=>{audio.currentTime=0;if(!audio.paused)playCurrent();});
   btnSample?.addEventListener('click',async()=>{try{if(sampleAudio.paused){const boosted=ensureSampleAudio();if(boosted&&sampleCtx?.state==='suspended')await sampleCtx.resume();sampleAudio.currentTime=0;await sampleAudio.play();btnSample.textContent='Stop Sample';}else{sampleAudio.pause();sampleAudio.currentTime=0;btnSample.textContent='Play Sample';}}catch(err){console.error('Sample playback failed:',err);btnSample.textContent='Sample Error';}});sampleAudio.addEventListener('ended',()=>{if(btnSample)btnSample.textContent='Play Sample';});
-  seek.addEventListener('input',()=>{if(audio.duration)audio.currentTime=(Number(seek.value)/1000)*audio.duration;});vol.addEventListener('input',()=>audio.volume=Number(vol.value));audio.volume=Number(vol.value);
+  seek.addEventListener('input',()=>{if(audio.duration)audio.currentTime=(Number(seek.value)/1000)*audio.duration;});vol.addEventListener('input',()=>{audio.volume=Number(vol.value);if(audio.volume>0)audio.muted=false;});audio.volume=Number(vol.value);
+  const mute=$('muteToggle');
+  function syncMute(){const silent=audio.muted||audio.volume===0;mute.textContent=silent?'MUTE':'VOL';mute.setAttribute('aria-pressed',String(silent));mute.setAttribute('aria-label',silent?'Unmute audio':'Mute audio');}
+  mute.addEventListener('click',()=>{if(audio.volume===0){audio.volume=.7;vol.value='.7';audio.muted=false;}else audio.muted=!audio.muted;syncMute();});
+  audio.addEventListener('volumechange',syncMute);syncMute();
   audio.addEventListener('loadedmetadata',()=>{tDur.textContent=fmt(audio.duration);hook.textContent='READY';});audio.addEventListener('timeupdate',()=>{tCur.textContent=fmt(audio.currentTime);if(audio.duration)seek.value=String((audio.currentTime/audio.duration)*1000);});
   audio.addEventListener('play',()=>{btnPlay.textContent='Pause';mode.textContent='PLAYING';hook.textContent='SIGNAL LOCKED';flux.textContent='ENGAGED';});audio.addEventListener('pause',()=>{btnPlay.textContent='Play';if(!audio.ended){mode.textContent=current.playable?'PAUSED':'MASTER PENDING';flux.textContent=current.playable?'ARMED':'STANDBY';}});audio.addEventListener('ended',()=>moveNumbered(1,true));audio.addEventListener('error',()=>{mode.textContent='LOAD ERROR';hook.textContent='Audio source unavailable';flux.textContent='FAULT';});
 
@@ -177,8 +181,10 @@
 
   if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('play',playCurrent);navigator.mediaSession.setActionHandler('pause',()=>audio.pause());navigator.mediaSession.setActionHandler('previoustrack',()=>moveNumbered(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>moveNumbered(1));navigator.mediaSession.setActionHandler('seekto',d=>{if(Number.isFinite(d.seekTime)&&Number.isFinite(audio.duration))audio.currentTime=clamp(d.seekTime,0,audio.duration);});}catch{}}
 
-  function animate(){
-    requestAnimationFrame(animate);if(!analyser)return;analyser.getByteTimeDomainData(data);analyser.getByteFrequencyData(freq);let low=0,mid=0,high=0;const n=freq.length;
+  let legacyFrame=-Infinity;
+  function animate(now=0){
+    requestAnimationFrame(animate);if(!analyser||document.hidden||audio.paused||$('viz').dataset.scene!=='flux'||!$('view-listen').classList.contains('active')||now-legacyFrame<32)return;
+    legacyFrame=now;analyser.getByteTimeDomainData(data);analyser.getByteFrequencyData(freq);let low=0,mid=0,high=0;const n=freq.length;
     for(let i=0;i<n;i++){const v=freq[i]/255;if(i<n*.12)low+=v;else if(i<n*.45)mid+=v;else high+=v;}low/=n*.12;mid/=n*.33;high/=n*.55;const intensity=clamp(low*1.2+mid*.9+high*.6,0,1);
     let d='M0 300';const points=64;for(let i=0;i<points;i++){const idx=Math.floor((i/(points-1))*(data.length-1));const t=(data[idx]-128)/128;const x=(i/(points-1))*1000;const y=300+t*(40+intensity*55);d+=` L ${x.toFixed(1)} ${y.toFixed(1)}`;}wave.setAttribute('d',d);
     for(let i=0;i<BAR_COUNT;i++){const bin=Math.floor((i/BAR_COUNT)*(n-1));const v=freq[bin]/255;const h=2+v*H*(.55+intensity*.75);bars[i].setAttribute('y',String(-h));bars[i].setAttribute('height',String(h));bars[i].setAttribute('fill',i>BAR_COUNT*.72?'rgba(255,165,98,.72)':'rgba(146,222,255,.68)');}

@@ -1,0 +1,20 @@
+/* Signal Studio: selectable live scenes with restrained cockpit chrome. */
+.viz-scene-controls{position:absolute;z-index:9;left:10px;top:10px;display:flex;gap:5px;align-items:center}
+.viz-scene-controls button{min-height:44px;min-width:44px;padding:6px 9px;border:1px solid #b2e4f046;border-radius:8px;background:#100d20e8;color:#eaf9ff;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
+#vizScene{min-width:82px;text-align:left}
+#vizHud[aria-pressed="true"]{color:#8ceefa;border-color:#72c9e46b}
+.viz-scene-controls button:focus-visible,#muteToggle:focus-visible{outline:2px solid #ffce72;outline-offset:2px}
+#viz .viz-beat-lamp,#viz .viz-track-readout{display:none!important}
+#viz #tcStudioSpectrum,#viz #tcStudioWave{display:none}
+#viz[data-scene="spectrum"] #tcStudioSpectrum,#viz[data-scene="waveform"] #tcStudioWave{display:inline}
+#viz:not([data-scene="flux"]) :is(#tri,#bolt,#core,#wave,#bars,#speed,#tcPulseOuter,#tcPulseInner,#tcOrbitA,#tcOrbitB,#tcWaveGhostA,#tcWaveGhostB,#tcSpectrumPath){visibility:hidden}
+#viz:not([data-scene="flux"]) .viz-art-image{opacity:.14!important;filter:brightness(.5) saturate(.8)!important;transform:none!important}
+#viz[data-scene="waveform"] .viz-perspective-grid{opacity:.08}
+#viz.hud-off :is(.time-circuits,.viz-band-panel,.viz-energy-panel,.viz-beat-lamp){display:none!important}
+#viz .time-circuits{right:10px;top:10px;left:auto;bottom:auto}
+#viz #tcStudioSpectrum,#viz #tcStudioWave{filter:drop-shadow(0 0 5px #64e4f788)}
+.cockpit .controls #muteToggle{min-height:44px;min-width:44px;padding:4px;font-size:10px;letter-spacing:.04em}
+.cockpit .controls #muteToggle[aria-pressed="true"]{color:#ffce72;border-color:#ffce7277}
+.cockpit .controls input[type=range]{accent-color:var(--signal-a,#69e0eb)}
+@media(max-width:420px){.viz-scene-controls{left:7px;top:7px;gap:4px}.viz-scene-controls button{padding:5px 7px;font-size:10px}#vizScene{min-width:75px}#viz .time-circuits{top:7px;right:7px;max-width:42%;font-size:9px!important}}
+@media(prefers-reduced-motion:reduce){#viz *{animation:none!important;transition:none!important}#viz .viz-art-image{transform:none!important}#viz.viz-beat::before{background:transparent!important}#viz.viz-beat .time-circuits{transform:none!important;box-shadow:none!important}}
