@@ -25,11 +25,14 @@
   function effectiveBpm(base,rate){return positive(base)&&positive(rate)?base*rate:null;}
   function limits(base){return positive(base)?{min:Math.ceil(base*MIN_RATE),max:Math.floor(base*MAX_RATE)}:{min:1,max:240};}
   function formatBpm(bpm){return positive(bpm)?bpm.toFixed(1).replace(/\.0$/,''):'—';}
+  function valueToAngle(value,bounds){return -135+270*clamp((value-bounds.min)/Math.max(1,bounds.max-bounds.min),0,1);}
+  function angleToValue(angle,bounds){return Math.round(bounds.min+(clamp(angle,-135,135)+135)/270*(bounds.max-bounds.min));}
+  function pointerAngle(x,y,rect){return Math.atan2(x-(rect.left+rect.width/2),-(y-(rect.top+rect.height/2)))*180/Math.PI;}
   function pitchProperty(audio){return ['preservesPitch','webkitPreservesPitch','mozPreservesPitch'].find(k=>k in audio)||null;}
   function createController({audio,profiles,document}){
     const $=id=>document.getElementById(id), nodes={
       panel:$('tempoCircuit'), clock:$('tempoBpm'), dial:$('tempoDial'), input:$('tempoTarget'), reset:$('tempoReset'),
-      minus:$('tempoMinus'),plus:$('tempoPlus'),eightyEight:$('tempo88'),rate:$('tempoRate'),
+      rate:$('tempoRate'),ticks:$('tempoTicks'),dialValue:$('tempoDialValue'),minLabel:$('tempoMinLabel'),maxLabel:$('tempoMaxLabel'),
       source:$('tempoSource'),state:$('tempoState'),dest:$('dest'),badge:$('badgeBpm'),knob:$('tempoKnob')
     };
     const pitch=pitchProperty(audio);
@@ -41,6 +44,12 @@
         pitchPreserved:!!pitch&&audio[pitch]===true,limited:target!==null&&positive(source)&&Math.abs(target-actual)>.55,
         playing:!audio.paused&&!audio.ended,track:track?.number||null,estimated:true});
     }
+    if(nodes.ticks&&document.createElementNS){
+      for(let i=0;i<=30;i++){
+        const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+        const major=i%5===0;line.setAttribute('x1','90');line.setAttribute('x2','90');line.setAttribute('y1',major?'8':'10');line.setAttribute('y2',major?'20':'16');line.setAttribute('transform','rotate('+(-135+i*9)+' 90 90)');line.setAttribute('class',major?'dial-tick major':'dial-tick');nodes.ticks.appendChild(line);
+      }
+    }
     function render(){
       const s=snapshot(),bounds=limits(s.sourceBpm),bpm=s.effectiveBpm;
       const value=target??(positive(bpm)?Math.round(bpm):bounds.min);
@@ -50,11 +59,19 @@
       if(nodes.rate)nodes.rate.textContent=s.playbackRate.toFixed(2)+'×';
       if(nodes.source)nodes.source.textContent=positive(s.sourceBpm)?'Source ≈ '+formatBpm(s.sourceBpm)+' BPM':'Source tempo unavailable';
       if(nodes.state)nodes.state.textContent=!pitch?'Pitch-safe tempo control unavailable in this browser':!positive(s.sourceBpm)?'Tempo estimate unavailable':s.limited?'Target outside pitch-safe speed range':target===null?'Native tempo · pitch preserved':'Target '+target+' BPM · pitch preserved';
-      for(const el of [nodes.dial,nodes.input,nodes.minus,nodes.plus,nodes.eightyEight,nodes.reset])if(el)el.disabled=!pitch||!positive(s.sourceBpm);
+      for(const el of [nodes.dial,nodes.input,nodes.reset])if(el)el.disabled=!pitch||!positive(s.sourceBpm);
       if(nodes.dial){nodes.dial.min=String(bounds.min);nodes.dial.max=String(bounds.max);nodes.dial.value=String(clamp(value,bounds.min,bounds.max));nodes.dial.setAttribute('aria-valuetext',nodes.dial.value+' BPM');}
       if(nodes.input&&!editing){nodes.input.min=String(bounds.min);nodes.input.max=String(bounds.max);nodes.input.value=positive(s.sourceBpm)?String(value):'';}
-      if(nodes.eightyEight)nodes.eightyEight.disabled=!pitch||!positive(s.sourceBpm)||88<bounds.min||88>bounds.max;
-      if(nodes.knob){const pos=clamp((value-bounds.min)/Math.max(1,bounds.max-bounds.min),0,1);nodes.knob.style.setProperty('--tempo-angle',(-135+pos*270)+'deg');}
+      if(nodes.knob){
+        const enabled=!!pitch&&positive(s.sourceBpm),dialValue=clamp(value,bounds.min,bounds.max);
+        nodes.knob.style.setProperty('--tempo-angle',valueToAngle(dialValue,bounds)+'deg');
+        nodes.knob.setAttribute('aria-disabled',String(!enabled));
+        nodes.knob.setAttribute('aria-valuemin',String(bounds.min));nodes.knob.setAttribute('aria-valuemax',String(bounds.max));
+        nodes.knob.setAttribute('aria-valuenow',String(dialValue));nodes.knob.setAttribute('aria-valuetext',enabled?String(dialValue)+' BPM':'Tempo unavailable');
+        if(nodes.dialValue)nodes.dialValue.textContent=positive(s.sourceBpm)?String(value):'—';
+        if(nodes.minLabel)nodes.minLabel.textContent=positive(s.sourceBpm)?String(bounds.min):'—';
+        if(nodes.maxLabel)nodes.maxLabel.textContent=positive(s.sourceBpm)?String(bounds.max):'—';
+      }
       if(nodes.panel){nodes.panel.dataset.tempoMode=target===null?'native':'target';nodes.panel.dataset.tempoLimited=String(s.limited);}
       lastState=s;
       return s;
@@ -80,32 +97,49 @@
       target=null;editing=false;try{audio.defaultPlaybackRate=1;}catch{}return apply();
     }
     nodes.dial?.addEventListener('input',e=>setTarget(e.target.value));
-    // Drag the rotary knob vertically or horizontally for coarse adjustment;
-    // the adjacent native slider and numeric input offer keyboard equivalents.
+    // True 270-degree rotary sweep; keyboard and exact input remain available.
     if(nodes.knob){
       let drag=null;
+      const enabled=()=>!!pitch&&positive(nativeBpm());
+      const currentValue=()=>target??Math.round(snapshot().effectiveBpm||0);
+      function turn(e,initial=false){
+        const angle=pointerAngle(e.clientX,e.clientY,nodes.knob.getBoundingClientRect());
+        // In the lower dead zone, retain the nearest endpoint rather than wrapping.
+        if(Math.abs(angle)>135&&!initial){setTarget(drag.last<0?limits(nativeBpm()).min:limits(nativeBpm()).max);return;}
+        drag.last=clamp(angle,-135,135);
+        setTarget(angleToValue(drag.last,limits(nativeBpm())));
+      }
       nodes.knob.addEventListener('pointerdown',e=>{
-        if(e.button!==0||!pitch||!positive(nativeBpm()))return;
-        e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY,value:target??Math.round(snapshot().effectiveBpm)};
-        nodes.knob.setPointerCapture(e.pointerId);
+        if(e.button!==0||!enabled())return;
+        const r=nodes.knob.getBoundingClientRect(),distance=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
+        if(distance<r.width*.14)return;
+        e.preventDefault();nodes.knob.focus({preventScroll:true});drag={id:e.pointerId,last:valueToAngle(currentValue(),limits(nativeBpm()))};
+        nodes.knob.setPointerCapture(e.pointerId);turn(e,true);
       });
-      nodes.knob.addEventListener('pointermove',e=>{
-        if(!drag||drag.id!==e.pointerId)return;
-        setTarget(drag.value+Math.round((e.clientX-drag.x+drag.y-e.clientY)/2));
-      });
+      nodes.knob.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId)turn(e);});
       for(const ev of ['pointerup','pointercancel','lostpointercapture'])nodes.knob.addEventListener(ev,()=>{drag=null;});
+      nodes.knob.addEventListener('keydown',e=>{
+        if(!enabled())return;
+        const step=e.shiftKey?5:1,base=nativeBpm(),bounds=limits(base);
+        let value=currentValue();
+        if(['ArrowUp','ArrowRight'].includes(e.key))value+=step;
+        else if(['ArrowDown','ArrowLeft'].includes(e.key))value-=step;
+        else if(e.key==='Home')value=bounds.min;else if(e.key==='End')value=bounds.max;else if(e.key==='PageUp')value+=10;else if(e.key==='PageDown')value-=10;else return;
+        e.preventDefault();setTarget(value);
+      });
+      nodes.knob.addEventListener('wheel',e=>{
+        if(!enabled()||document.activeElement!==nodes.knob||!e.deltaY)return;
+        e.preventDefault();setTarget(currentValue()+(e.deltaY<0?1:-1)*(e.shiftKey?5:1));
+      },{passive:false});
     }
     nodes.input?.addEventListener('focus',()=>{editing=true;});
     nodes.input?.addEventListener('change',e=>{editing=false;setTarget(e.target.value);});
     nodes.input?.addEventListener('blur',()=>{editing=false;render();});
     nodes.input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nodes.input.blur();}});
-    nodes.minus?.addEventListener('click',()=>setTarget((target??Math.round(snapshot().effectiveBpm||0))-1));
-    nodes.plus?.addEventListener('click',()=>setTarget((target??Math.round(snapshot().effectiveBpm||0))+1));
-    nodes.eightyEight?.addEventListener('click',()=>setTarget(88));
     nodes.reset?.addEventListener('click',reset);
     for(const ev of ['timeupdate','seeking','seeked','loadedmetadata','play','pause','ended','ratechange'])audio.addEventListener(ev,()=>{if(!applying)apply();});
     render();
     return Object.freeze({setTrack,setTarget,reset,get state(){return lastState||snapshot();}});
   }
-  return {MIN_RATE,MAX_RATE,baseAt,rateFor,effectiveBpm,limits,formatBpm,pitchProperty,createController};
+  return {MIN_RATE,MAX_RATE,baseAt,rateFor,effectiveBpm,limits,formatBpm,valueToAngle,angleToValue,pointerAngle,pitchProperty,createController};
 });
