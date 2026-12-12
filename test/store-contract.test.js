@@ -145,3 +145,14 @@ assert.match(store, /Add to Bag/);
 assert.doesNotMatch(store, /square_products_latest\.json/);
 
 console.log('Time Circuit listen + store + visualizer v2 + signal theme contracts: OK');
+
+// Exercise the production signal formula with increasing input, independently of normalized render intensity.
+const vm=require('node:vm');
+const weighted=visualUpgrade.match(/const energyTarget=([^;]+);/)[1];
+const readout=visualUpgrade.match(/const energyIndex=([^;]+);/)[1];
+const measure=(lowSmooth,midSmooth,highSmooth)=>{const energySmooth=vm.runInNewContext(weighted,{lowSmooth,midSmooth,highSmooth});return vm.runInNewContext(readout,{energySmooth});};
+assert.equal(measure(0,0,0),0);
+assert(measure(.65,.65,.65)>100);
+assert(measure(.9,.9,.9)>measure(.65,.65,.65));
+assert.match(visualUpgrade,/const visualEnergy=clamp\(energySmooth\+idleBreath\)/);
+assert.match(visualUpgrade,/92\+clamp\(energySmooth\)\*34/);
