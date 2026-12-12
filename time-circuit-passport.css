@@ -1,0 +1,12 @@
+.passport-trigger[hidden],#passportConfirm[hidden]{display:none!important}
+.passport-trigger{justify-self:start;min-height:44px;border:1px solid #7bcdb777;border-radius:8px;background:#102322;color:#b7f2df;font-weight:750;padding:8px 15px;cursor:pointer;max-width:100%}
+.traveler-passport{width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:20px;border:1px solid #79bda889;border-radius:14px;background:linear-gradient(135deg,#172a2d,#10151e);color:#d8f2eb;box-shadow:0 20px 80px #000a}
+.traveler-passport::backdrop{background:#080b13c9;backdrop-filter:blur(4px)}
+.passport-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.passport-kicker{font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#81cdbb;margin:0}
+.traveler-passport h2{font-size:clamp(20px,5.5vw,30px);margin:4px 0 0}.traveler-passport h3{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#a4cfc4;margin:18px 0 7px}
+.traveler-passport button{min-height:44px;min-width:44px;border:1px solid #8eb9ac65;border-radius:8px;color:#d8f5ed;background:#203633;padding:8px 12px;cursor:pointer;font-weight:700}.traveler-passport button:focus-visible,.passport-trigger:focus-visible{outline:2px solid #ffce72;outline-offset:2px}
+#passportClose{font-size:24px}.passport-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.passport-stats>div{display:grid;gap:4px;padding:10px;background:#0c151b;border:1px solid #82aeaa29;border-radius:8px;overflow-wrap:anywhere}.passport-stats span{font-size:10px;color:#91aaa6}.passport-stats strong{font:750 14px/1.35 ui-monospace,monospace;color:#c4f4e5}
+.traveler-passport ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}.traveler-passport li{font-size:13px;line-height:1.4;padding:8px;border-radius:5px;background:#172625}.traveler-passport .discovered::before{content:'✓  ';color:#87e0b9}.traveler-passport .undiscovered{color:#82928f;background:#141d21}.traveler-passport .earned{color:#f1cc85}
+#passportStorage,.passport-settings{font-size:11px;line-height:1.5;color:#aebdbd;margin-top:15px}.passport-settings summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.passport-settings p{margin:8px 0}.passport-settings #passportClearYes{background:#492b35;color:#ffe1dd}
+@media(max-width:350px){.traveler-passport{padding:12px}.passport-stats{gap:5px}.passport-stats>div{padding:8px}.passport-stats strong{font-size:12px}}

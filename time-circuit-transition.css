@@ -1,0 +1,46 @@
+/* An optional scene layer; the underlying audio and scene preferences are untouched. */
+#circuitTransition{position:absolute;inset:0;z-index:7;isolation:isolate;overflow:hidden;pointer-events:none;border-radius:inherit}
+#circuitTransition[hidden]{display:none!important}
+#circuitTransition .transition-art{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#circuitTransition .jump-charge,#circuitTransition .jump-tunnel,#circuitTransition .jump-arrival{display:none}
+#circuitTransition[data-stage="charge"] .jump-charge,#circuitTransition[data-stage="breach"] .jump-tunnel,#circuitTransition[data-stage="arrived"] .jump-arrival{display:inline}
+#circuitTransition[data-stage="charge"]{background:#10132265}
+#circuitTransition[data-stage="charge"] .jump-charge{opacity:calc(.55 + var(--jump-charge,0)*.45);filter:drop-shadow(0 0 7px #9ce5ff)}
+#circuitTransition[data-stage="breach"] .jump-rings{transform-origin:500px 190px;animation:circuit-passage 1.8s ease-in-out infinite alternate}
+#circuitTransition[data-stage="arrived"] .jump-lane{animation:circuit-road 1.4s linear infinite}
+#circuitTransition[data-stage="arrived"] .jump-eq{transform-origin:center bottom;transform:scaleY(calc(.4 + var(--tc-energy,0)*.6));opacity:.8}
+#circuitTransition .jump-message{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:5px;width:min(80%,450px);padding:10px 12px;border-radius:10px;background:#0a0b1ac9;border:1px solid #b9eff655;color:#f4e7f6;text-align:center;box-shadow:0 8px 30px #0006}
+#jumpStatus{font:700 10px/1.2 ui-monospace,monospace;letter-spacing:.12em;color:#9ee7f1}
+#jumpTitle{font:800 clamp(20px,5vw,50px)/1.1 ui-monospace,monospace;letter-spacing:.02em;text-shadow:0 0 12px #ac7bdf88}
+#jumpSubtitle{font-size:12px;color:#ebc9dc}
+#jumpReturn{pointer-events:auto;min-height:44px;border:1px solid #83d5e6;border-radius:8px;background:#171b2f;color:#e5faff;font-weight:750;padding:8px 15px;cursor:pointer}
+#jumpReturn:focus-visible{outline:2px solid #ffce72;outline-offset:3px}
+#viz.transition-arrived .viz-scene-controls{z-index:9}
+@keyframes circuit-passage{from{transform:scale(.9) rotate(-4deg)}to{transform:scale(1.18) rotate(4deg)}}
+@keyframes circuit-road{to{stroke-dashoffset:-27}}
+@media(max-width:420px){#circuitTransition .jump-message{width:75%;gap:4px;padding:8px}#jumpStatus{font-size:8px}#jumpSubtitle{font-size:10px}#jumpTitle{font-size:25px}}
+@media(prefers-reduced-motion:reduce){#circuitTransition *,#circuitTransition *::before,#circuitTransition *::after{animation:none!important;transition:none!important}#circuitTransition .jump-eq{transform:none}}
+/* Override legacy SVG stacking; keep destination information readable. */
+#circuitTransition .transition-art{z-index:0}
+#circuitTransition .jump-message{z-index:2}
+#circuitTransition[data-stage="arrived"] .jump-message{top:auto;bottom:12px;transform:translateX(-50%);width:min(76%,340px);background:#0a0b1ae6}
+#circuitTransition[data-stage="arrived"] #jumpTitle{font-size:clamp(25px,4vw,38px)}
+#immersiveScreen.immersive-active #circuitTransition[data-stage="arrived"] .jump-message{bottom:84px}
+@media(max-width:420px){
+ #circuitTransition[data-stage="arrived"] .jump-message{bottom:8px;width:75%;gap:3px;padding:6px}
+ #immersiveScreen.immersive-active #circuitTransition[data-stage="arrived"] .jump-message{bottom:110px}
+}
+
+/* Alternate environments are isolated from normal scene preferences. */
+#circuitTransition[data-stage="arrived"][data-destination]:not([data-destination="1985"]) .jump-arrival:not(.era-arrival){display:none}
+#circuitTransition .era-arrival{display:none!important}
+#circuitTransition[data-stage="arrived"][data-destination]:not([data-destination="1985"]) .era-arrival{display:inline!important}
+#circuitTransition .era-eq{transform-origin:500px 390px;transform:scaleY(calc(.25 + var(--tc-energy,0)*.75))}
+#circuitTransition .era-needle{transform:translateX(calc(var(--tc-energy,0)*95px))}
+#circuitTransition .era-tubes{opacity:calc(.4 + var(--tc-energy,0)*.6)}
+#circuitTransition .era-float{animation:era-drift 6s ease-in-out infinite alternate}
+#circuitTransition .era-hologram,#circuitTransition .era-orbits{transform-origin:500px 171px;animation:era-orbit 12s linear infinite}
+#circuitTransition .era-fractures{opacity:calc(.55 + var(--tc-energy,0)*.4)}
+@keyframes era-drift{to{transform:translate(28px,-12px)}}
+@keyframes era-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#circuitTransition .era-eq,#circuitTransition .era-needle,#circuitTransition .era-float,#circuitTransition .era-hologram,#circuitTransition .era-orbits{animation:none!important;transform:none!important}}
