@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="./time-circuit-theme-system.css">
   <link rel="stylesheet" href="./time-circuit-discovery.css">
   <link rel="stylesheet" href="./time-circuit-tempo.css?v=cockpit1">
+  <link rel="stylesheet" href="./time-circuit-layout.css?v=drawer1">
 </head>
 <body>
   <header class="topbar">
@@ -39,6 +40,7 @@
 
   <nav class="section-nav" aria-label="Time Circuit sections">
     <button type="button" data-view="listen" class="active">Listen</button>
+    <button type="button" class="tracks-nav" id="tracksNav" aria-controls="trackDrawer" aria-expanded="false">Tracks <span>10</span></button>
     <button type="button" data-view="archive">Archive</button>
     <button type="button" data-view="store" class="shop-nav"><span class="shop-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg></span> Shop merch <span class="shop-nav-arrow" aria-hidden="true">↗</span></button>
   </nav>
@@ -61,13 +63,13 @@
             <div class="pill">Live visualizer</div>
             <div class="pill">Auto-next</div>
           </div>
-          <div class="quote">
+          <details class="quote"><summary>Opening transmission · sample</summary>
             <div class="title-row">
               <em>Sample line:</em>
               <button id="btnSample" class="icon-btn btn-sample" type="button">Play Sample</button>
             </div>
             “Guess you're not ready for that yet. But your kids will love it.”
-          </div>
+          </details>
         </section>
           <aside class="merch-feature" aria-label="Explore the Future's Past collection">
             <div class="merch-feature-copy"><p class="eyebrow">THE FUTURE'S PAST COLLECTION</p><h2>Wear the<br>timeline.</h2><p>Hoodies inspired by the transmissions.</p><button class="merch-cta" type="button" data-view-target="store">Explore the shop <span aria-hidden="true">↗</span></button><span class="merch-feature-meta">5 designs · S–5XL</span></div>
@@ -76,7 +78,7 @@
         </div>
 
         <section class="tc-card player-deck cockpit" aria-labelledby="cockpitTitle">
-          <div class="cockpit-head"><h2 id="cockpitTitle">TIME CIRCUIT / FLIGHT DECK</h2><span>LIVE AUDIO MATRIX</span></div>
+          <div class="cockpit-head"><h2 id="cockpitTitle">TIME CIRCUIT / FLIGHT DECK</h2><button type="button" id="tracksToggle" class="tracks-toggle" aria-expanded="false" aria-controls="trackDrawer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r="2" fill="currentColor"/><circle cx="7" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="18" r="2" fill="currentColor"/></svg><span>Tracks</span><b id="trackToggleCount">1 / 10</b><span aria-hidden="true">›</span></button></div>
           <audio id="audio" preload="metadata"></audio>
             <div class="controls">
               <button id="btnPrev" type="button">Prev</button>
@@ -140,15 +142,10 @@
           <div class="cockpit-foot"><div class="meta"><div>Mode: <span id="mode">IDLE</span></div><div>Status: <span id="hook">ARMING...</span></div></div></div>
         </section>
 
-        <div class="listen-grid discovery-lower">
+        <div class="listen-grid discovery-lower layout-lower">
 
 
-          <section class="tc-card">
-            <h2>NUMBERED CIRCUIT</h2>
-            <div class="playlist-head"><span id="nowPlayingLabel">Now playing: TC-00</span><span id="trackCount">1 / 10</span></div>
-            <div id="playlist" class="playlist"></div>
-            <div class="playlist-note">RetroFlux plus TC-01 through TC-09 are available in Listen. Recovered Archive cuts are mirrored here as TC-05 through TC-09; the Archive page remains unchanged.</div>
-          </section>
+
           <section class="tc-card merch-edit"><div class="cover">
             <img id="coverImg" src="./kids.will.love.it.png" alt="Kids Will Love It artwork">
           </div><p class="eyebrow">FROM SOUND TO STREETWEAR</p><h2>Pick your signal.</h2><p>Discover the artwork behind the numbered circuit, now available as Future's Past hoodies.</p><div class="merch-edit-art"><img src="./images/products/biff.png" alt="Full Cab Bruiser hoodie" loading="lazy"><img src="./images/products/flux.png" alt="Flux Professor hoodie" loading="lazy"><img src="./images/products/paradox.png" alt="Paradox Queen hoodie" loading="lazy"></div><button class="merch-cta" type="button" data-view-target="store">Shop the collection <span aria-hidden="true">↗</span></button></section>
@@ -181,6 +178,16 @@
 
   <footer><strong>THE TIME CIRCUIT</strong><span>EchoVerse Audio · An AeroVista Production</span><button type="button" class="inline-link footer-shop" data-view-target="store">Shop Future’s Past ↗</button></footer>
 
+  <aside class="tracks-drawer" id="trackDrawer" aria-hidden="true" inert>
+    <div class="tracks-scrim" id="tracksScrim"></div>
+    <section class="tracks-panel" role="dialog" aria-modal="true" aria-labelledby="tracksTitle" tabindex="-1">
+      <header class="tracks-header"><div><p class="eyebrow">FUTURE'S PAST / TRANSMISSIONS</p><h2 id="tracksTitle">Track list</h2></div><button type="button" id="tracksClose" aria-label="Close track list">×</button></header>
+      <div class="tracks-current"><div><span id="nowPlayingLabel">Now playing: TC-00</span><strong id="drawerCurrentTitle">RetroFlux</strong></div><span id="trackCount">1 / 10</span></div>
+      <div id="playlist" class="playlist"></div>
+      <p class="playlist-note">Ten numbered transmissions. Select a track to play it; playback continues when you close this panel.</p>
+      <button type="button" class="tracks-archive" data-view-target="archive">Browse recovered archive ↗</button>
+    </section>
+  </aside>
   <aside class="drawer" id="cartDrawer" aria-hidden="true">
     <div class="drawer-scrim" id="cartScrim"></div>
     <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
@@ -192,7 +199,7 @@
   <div class="toast" id="toast" hidden></div>
   <script src="./time-circuit-tempo-data.js"></script>
   <script src="./time-circuit-tempo.js?v=cockpit1"></script>
-  <script src="./time-circuit.js?v=cockpit1"></script>
+  <script src="./time-circuit.js?v=drawer1"></script>
   <script src="./time-circuit-visual-upgrade.js?v=energy1"></script>
   <script src="./time-circuit-theme-system.js"></script>
   <script src="./future-past-store.js?v=discovery1"></script>
