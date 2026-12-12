@@ -114,7 +114,17 @@
     archiveGrid.querySelectorAll('[data-archive]').forEach(card=>{const activate=()=>{loadTrack(archiveTracks[Number(card.dataset.archive)],true);setView('listen');};card.addEventListener('click',activate);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});});
   }
 
-  function setView(name){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));document.querySelectorAll('[data-view-panel]').forEach(p=>p.classList.toggle('active',p.dataset.viewPanel===name));window.scrollTo({top:0,behavior:'smooth'});}
+  const validViews=new Set(['listen','archive','store']);
+  function viewFromUrl(){const fragment=location.hash.slice(1);if(fragment==='collection')return 'store';if(validViews.has(fragment))return fragment;const params=new URLSearchParams(location.search);return params.has('checkout')?'store':'listen';}
+  function setView(name,{historyMode='push',scroll=true}={}){
+    if(!validViews.has(name))return;
+    document.querySelectorAll('[data-view]').forEach(b=>{const active=b.dataset.view===name;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    document.querySelectorAll('[data-view-panel]').forEach(p=>p.classList.toggle('active',p.dataset.viewPanel===name));
+    if(historyMode==='push'&&location.hash!=='#'+name){const url=new URL(location.href);url.hash=name;history.pushState(null,'',url);}
+    if(scroll)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  function syncViewFromUrl(){setView(viewFromUrl(),{historyMode:'none',scroll:location.hash!=='#collection'});if(location.hash==='#collection')document.getElementById('collection')?.scrollIntoView({block:'start'});}
+  window.addEventListener('popstate',syncViewFromUrl);window.addEventListener('hashchange',syncViewFromUrl);
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));document.querySelectorAll('[data-view-target]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.viewTarget)));
 
   btnPlay.addEventListener('click',()=>audio.paused?playCurrent():audio.pause());btnPrev.addEventListener('click',()=>moveNumbered(-1));btnNext.addEventListener('click',()=>moveNumbered(1));btnRestart.addEventListener('click',()=>{audio.currentTime=0;if(!audio.paused)playCurrent();});
@@ -136,5 +146,5 @@
     tri.style.transform=`scale(${(1+intensity*.08).toFixed(3)})`;tri.style.transformOrigin='center';core.setAttribute('r',String(10+intensity*13));core.setAttribute('opacity',String(.55+intensity*.42));bolt.setAttribute('opacity',String(.45+high*.5));dest.textContent=String(Math.round(88+low*11));
   }
 
-  renderPlaylist();renderArchive();loadTrack(numberedTracks[0],false);animate();
+  renderPlaylist();renderArchive();loadTrack(numberedTracks[0],false);syncViewFromUrl();animate();
 })();
