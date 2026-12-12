@@ -107,7 +107,7 @@ assert.match(html, /id="collection"/);
 assert.ok(html.indexOf('id="viz"')<html.indexOf('id="btnPlay"'), 'Visualizer precedes accessible transport');
 assert.ok(html.indexOf('id="btnPlay"')<html.indexOf('class="merch-feature"'), 'Player precedes promotions');
 assert.match(html,/class="fullscreen-icon"/);
-assert.match(html,/time-circuit-mobile\.css\?v=flight1/);
+assert.match(html,/time-circuit-mobile\.css\?v=flight2/);
 assert.match(player, /history\.pushState/);
 assert.match(player, /syncViewFromUrl/);
 assert.match(store, /\/api\/time-circuit\/checkout\/session/);
