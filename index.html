@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="./time-circuit-80s.css">
   <link rel="stylesheet" href="./time-circuit-visualizer-v2.css">
   <link rel="stylesheet" href="./time-circuit-theme-system.css">
+  <link rel="stylesheet" href="./time-circuit-discovery.css">
 </head>
 <body>
   <header class="topbar">
@@ -38,13 +39,14 @@
   <nav class="section-nav" aria-label="Time Circuit sections">
     <button type="button" data-view="listen" class="active">Listen</button>
     <button type="button" data-view="archive">Archive</button>
-    <button type="button" data-view="store">Store</button>
+    <button type="button" data-view="store" class="shop-nav"><span class="shop-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg></span> Shop merch <span class="shop-nav-arrow" aria-hidden="true">↗</span></button>
   </nav>
 
   <main>
     <section class="view active" id="view-listen" data-view-panel="listen">
       <div class="listen-wrap">
-        <section class="tc-card listen-title-card">
+        <div class="discovery-heading"><p class="eyebrow">TRANSMISSIONS FROM 1985 — 3026</p><span>01 / LISTEN</span></div>
+        <div class="listen-intro"><section class="tc-card listen-title-card">
           <div class="title-row">
             <div>
               <p class="branding">AeroVista | EchoVerse Audio Presents:</p>
@@ -54,10 +56,9 @@
             <div class="badge"><span id="badgeBpm">88 BPM</span> • <span id="badgeLane">TC-00</span></div>
           </div>
           <div class="pillrow">
-            <div class="pill">Time-circuit themed visualizer</div>
-            <div class="pill">Playlist-ready player</div>
-            <div class="pill">Cover-art driven signal</div>
-            <div class="pill">Auto-next on track end</div>
+            <div class="pill">10 transmissions</div>
+            <div class="pill">Live visualizer</div>
+            <div class="pill">Auto-next</div>
           </div>
           <div class="quote">
             <div class="title-row">
@@ -67,6 +68,25 @@
             “Guess you're not ready for that yet. But your kids will love it.”
           </div>
         </section>
+          <aside class="merch-feature" aria-label="Explore the Future's Past collection">
+            <div class="merch-feature-copy"><p class="eyebrow">THE FUTURE'S PAST COLLECTION</p><h2>Wear the<br>timeline.</h2><p>Hoodies inspired by the transmissions.</p><button class="merch-cta" type="button" data-view-target="store">Explore the shop <span aria-hidden="true">↗</span></button><span class="merch-feature-meta">5 designs · S–5XL</span></div>
+            <div class="merch-feature-art"><img src="./images/products/marty.png" alt="Eighty-Eight Rebel hoodie" decoding="async"><span aria-hidden="true">TC / 01</span></div>
+          </aside>
+        </div>
+
+          <section class="tc-card player-deck">
+            <h2>PLAYER</h2>
+            <audio id="audio" preload="metadata"></audio>
+            <div class="controls">
+              <button id="btnPrev" type="button">Prev</button>
+              <button id="btnPlay" type="button">Play</button>
+              <button id="btnNext" type="button">Next</button>
+              <button id="btnRestart" type="button">Restart</button>
+              <div class="range"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek position"><span id="tDur">0:00</span></div>
+              <div class="range small"><span>Vol</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
+            </div>
+            <div class="meta"><div>Mode: <span id="mode">IDLE</span></div><div>Status: <span id="hook">ARMING...</span></div></div>
+          </section>
 
         <section class="listen-hero">
           <div class="cover">
@@ -107,20 +127,8 @@
           </div>
         </section>
 
-        <div class="listen-grid">
-          <section class="tc-card">
-            <h2>PLAYER</h2>
-            <audio id="audio" preload="metadata"></audio>
-            <div class="controls">
-              <button id="btnPrev" type="button">Prev</button>
-              <button id="btnPlay" type="button">Play</button>
-              <button id="btnNext" type="button">Next</button>
-              <button id="btnRestart" type="button">Restart</button>
-              <div class="range"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek position"><span id="tDur">0:00</span></div>
-              <div class="range small"><span>Vol</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
-            </div>
-            <div class="meta"><div>Mode: <span id="mode">IDLE</span></div><div>Status: <span id="hook">ARMING...</span></div></div>
-          </section>
+        <div class="listen-grid discovery-lower">
+
 
           <section class="tc-card">
             <h2>NUMBERED CIRCUIT</h2>
@@ -128,6 +136,7 @@
             <div id="playlist" class="playlist"></div>
             <div class="playlist-note">RetroFlux plus TC-01 through TC-09 are available in Listen. Recovered Archive cuts are mirrored here as TC-05 through TC-09; the Archive page remains unchanged.</div>
           </section>
+          <section class="tc-card merch-edit"><p class="eyebrow">FROM SOUND TO STREETWEAR</p><h2>Pick your signal.</h2><p>Discover the artwork behind the numbered circuit, now available as Future's Past hoodies.</p><div class="merch-edit-art"><img src="./images/products/biff.png" alt="Full Cab Bruiser hoodie" loading="lazy"><img src="./images/products/flux.png" alt="Flux Professor hoodie" loading="lazy"><img src="./images/products/paradox.png" alt="Paradox Queen hoodie" loading="lazy"></div><button class="merch-cta" type="button" data-view-target="store">Shop the collection <span aria-hidden="true">↗</span></button></section>
         </div>
 
         <div class="listen-footer">Analyzer: <a href="./docs/audio-analysis-toolkit.md">Toolkit Docs</a> · <button type="button" class="inline-link" data-view-target="archive">Recovered archive cuts</button></div>
@@ -136,38 +145,39 @@
 
     <section class="view" id="view-archive" data-view-panel="archive">
       <div class="archive-hero"><p class="eyebrow">RECOVERED SIGNAL / WRONG CENTURY</p><h1>Archive Cuts.</h1><p>Older Time Circuit experiments, source renders, and side-channel transmissions remain separate from the numbered Future's Past sequence.</p></div>
+      <div class="archive-shop"><span>Take a piece of the timeline home.</span><button class="merch-cta" type="button" data-view-target="store">Shop Future’s Past <span aria-hidden="true">↗</span></button></div>
       <div class="archive-grid" id="archiveGrid"></div>
     </section>
 
     <section class="view" id="view-store" data-view-panel="store">
       <div class="store-hero">
-        <div><p class="eyebrow">THE TIME CIRCUIT / FUTURE'S PAST</p><h1>Wear the timeline.</h1><p>Six approved Future's Past designs. Time Circuit accepts only canonical hoodie records assigned to this destination; no generic Apparel fallback and no provider IDs in the browser.</p></div>
+        <div class="store-hero-copy"><p class="eyebrow">THE TIME CIRCUIT / FUTURE'S PAST</p><h1>Wear the<br>timeline.</h1><p>Five designs. One unforgettable circuit. Bring the signal into your everyday rotation.</p><div class="store-hero-facts"><span>Black hoodies</span><span>Sizes S–5XL</span><span>Secure Square checkout</span></div><a href="#collection" class="merch-cta collection-jump">Explore the designs <span aria-hidden="true">↓</span></a></div><div class="store-hero-art" aria-hidden="true"><img src="./images/products/flux.png" alt="" decoding="async"><img src="./images/products/marty.png" alt="" decoding="async"></div>
         <span class="capsule-status" id="futurePastStoreStatus">Loading Future's Past capsule…</span>
       </div>
       <div class="store-catalog">
-        <section class="store-collection">
-          <div class="collection-head"><div><p class="eyebrow">FUTURE'S PAST HOODIES</p><h2>Choose your timeline.</h2><p>Northline's store layout pattern, applied only here: large product art, direct variant selection, Add to Bag, and a slide-over cart.</p></div><span id="futurePastCount">06 DESIGNS</span></div>
+        <section class="store-collection" id="collection">
+          <div class="collection-head"><div><p class="eyebrow">FUTURE'S PAST HOODIES</p><h2>Choose your timeline.</h2><p>Choose your design and size, then add it to your bag.</p></div><span id="futurePastCount">DESIGNS</span></div>
           <div id="futurePastStore" class="store-grid store-grid--hoodies"></div>
         </section>
       </div>
-      <div class="store-rule"><strong>Catalog-safe by design.</strong> Preview cards remain visible until matching Future's Past hoodie records arrive from Catalog Control. Canonical <code>avp_*</code> and <code>avv_*</code> identity may enter the browser; Square/provider identity may not. Bagging can happen locally, but checkout stays gated until the NXCore Commerce handoff is deployed and verified.</div>
+      <div class="store-rule"><strong>Shop with confidence.</strong> Payment is securely handled by Square. Your order is made to order; shipping and applicable taxes are shown at checkout. Your bag is retained until payment is verified.</div>
     </section>
   </main>
 
-  <footer><strong>THE TIME CIRCUIT</strong><span>EchoVerse Audio · An AeroVista Production</span></footer>
+  <footer><strong>THE TIME CIRCUIT</strong><span>EchoVerse Audio · An AeroVista Production</span><button type="button" class="inline-link footer-shop" data-view-target="store">Shop Future’s Past ↗</button></footer>
 
   <aside class="drawer" id="cartDrawer" aria-hidden="true">
     <div class="drawer-scrim" id="cartScrim"></div>
     <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
       <div class="drawer-head"><div><p class="eyebrow">TIME CIRCUIT STORE</p><h2 id="bagTitle">Your bag</h2></div><button class="icon-btn" id="cartClose" type="button" aria-label="Close bag">×</button></div>
-      <div id="cartItems" class="cart-items"></div><div class="cart-empty" id="cartEmpty">Nothing here yet.</div>
-      <div class="cart-summary" id="cartSummary" hidden><div><span>Estimated subtotal</span><strong id="cartSubtotal">—</strong></div><button class="checkout" id="checkoutButton" type="button" disabled>Checkout handoff pending</button><p id="checkoutStatus">NXCore Commerce remains the price and checkout authority.</p></div>
+      <div id="cartItems" class="cart-items"></div><div class="cart-empty" id="cartEmpty">Your bag is empty. <button type="button" class="inline-link" id="browseFromBag">Explore the collection ↗</button></div>
+      <div class="cart-summary" id="cartSummary" hidden><div><span>Estimated subtotal</span><strong id="cartSubtotal">—</strong></div><button class="checkout" id="checkoutButton" type="button" disabled>Review checkout</button><p id="checkoutStatus" aria-live="polite">Review your bag for current pricing before secure payment.</p></div>
     </div>
   </aside>
   <div class="toast" id="toast" hidden></div>
-  <script src="./time-circuit.js"></script>
+  <script src="./time-circuit.js?v=discovery1"></script>
   <script src="./time-circuit-visual-upgrade.js"></script>
   <script src="./time-circuit-theme-system.js"></script>
-  <script src="./future-past-store.js"></script>
+  <script src="./future-past-store.js?v=discovery1"></script>
 </body>
 </html>

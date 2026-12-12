@@ -99,7 +99,21 @@ assert.match(css, /Northline-inspired layout is intentionally confined to Store/
 assert.match(html, /id="bagButton"/);
 assert.match(html, /id="cartDrawer"/);
 assert.match(html, /id="checkoutButton"[^>]*disabled/);
-assert.match(html, /Northline's store layout pattern, applied only here/);
+assert.match(html, /Shop merch/);
+assert.match(html, /class="merch-feature"/);
+assert.match(html, /data-view-target="store">Explore the shop/);
+assert.match(html, /time-circuit-discovery\.css/);
+assert.match(html, /id="collection"/);
+assert.ok(html.indexOf('id="btnPlay"')<html.indexOf('id="viz"'), 'Player accessible before the visualizer');
+assert.match(player, /history\.pushState/);
+assert.match(player, /syncViewFromUrl/);
+assert.match(store, /\/api\/time-circuit\/checkout\/session/);
+assert.equal(manifest.checkoutEnabled,true);
+assert.equal(manifest.products.length,5);
+assert.equal(manifest.products.flatMap(p=>p.variants).length,40);
+const discovery=fs.readFileSync('time-circuit-discovery.css','utf8');
+assert.match(discovery,/shop-nav/);
+assert.match(discovery,/prefers-reduced-motion/);
 
 assert.match(store, /images\/products\/marty\.png/);
 assert.match(store, /images\/products\/biff\.png/);
