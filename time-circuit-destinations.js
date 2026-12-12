@@ -11,10 +11,13 @@
   Object.freeze({id:'3026',title:'3026',subtitle:'Beyond the Circuit'}),
   Object.freeze({id:'lost',title:'????',subtitle:'The Lost Timeline'})
  ]);
- const normal=destinations.slice(0,4);
+ const normal=destinations.slice(0,4),MAX_MISSES=12;
  // Durable discovery seed is optional; a new traveler still begins in 1985.
  function createSelector(random=Math.random,seed=null){
   const visited=new Set(Array.isArray(seed?.visited)?seed.visited.filter(id=>destinations.some(d=>d.id===id)):[]);let previous=visited.has(seed?.last)?seed.last:null;
+  // Before first anomaly, the four ordinary visits are guaranteed unique.
+  // Any subsequent ordinary visit is one unsuccessful eligible attempt.
+  let misses=normal.every(x=>visited.has(x.id))&&!visited.has('lost')&&Number.isSafeInteger(seed?.jumps)?Math.max(0,Math.min(MAX_MISSES,seed.jumps-4)):0;
   function pick(){
    const raw=Number(random());return Number.isFinite(raw)?Math.max(0,Math.min(.999999,raw)):.5;
   }
@@ -23,8 +26,9 @@
    const remaining=normal.filter(x=>!visited.has(x.id));
    if(!previous)choice=normal[0];
    else if(remaining.length)choice=remaining[Math.floor(pick()*remaining.length)];
-   else if(previous!=='lost'&&pick()<.05)choice=destinations[4];
+   else if(previous!=='lost'&&((!visited.has('lost')&&misses>=MAX_MISSES)||pick()<.05))choice=destinations[4];
    else{const pool=normal.filter(x=>x.id!==previous);choice=pool[Math.floor(pick()*pool.length)];}
+   if(!visited.has('lost')&&normal.every(x=>visited.has(x.id))&&choice.id!=='lost')misses=Math.min(MAX_MISSES,misses+1);
    visited.add(choice.id);previous=choice.id;return choice;
   }
   return {next};
