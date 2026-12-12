@@ -34,7 +34,7 @@ test('EchoStory promotion is outside cockpit and commerce with secure external a
  const href=promo.match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&');
  const u=new URL(href);assert.equal(u.origin,'https://echostory.aerovista.us');assert.equal(u.searchParams.get('utm_source'),'time_circuit');assert.equal(u.searchParams.get('utm_medium'),'house_ad');
  assert.match(promo,/target="_blank" rel="noopener noreferrer"/);assert.doesNotMatch(promo,/<(?:audio|iframe|script)\b/i);
- assert.match(worker,/time-circuit-shell-app3/);assert.match(worker,/time-circuit-app\.css\?v=app3/);assert.doesNotMatch(worker,/echostory\.aerovista\.us/);
+ assert.match(worker,/time-circuit-shell-app4/);assert.match(worker,/time-circuit-app\.css\?v=app3/);assert.doesNotMatch(worker,/echostory\.aerovista\.us/);
 });
 
 test('approved EchoStory logo is a local image included in the offline shell',()=>{
@@ -45,3 +45,5 @@ test('approved EchoStory logo is a local image included in the offline shell',()
  assert.match(html,/src="\.\/images\/echostory-campaign-logo\.webp"/);
  assert.match(worker,/images\/echostory-campaign-logo\.webp/);
 });
+
+test('mobile flight deck stylesheet is available offline without expanding commerce cache',()=>{assert.match(worker,/time-circuit-mobile\.css\?v=flight1/);assert.match(html,/time-circuit-mobile\.css\?v=flight1/);});
