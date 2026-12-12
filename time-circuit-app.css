@@ -51,3 +51,18 @@
 }
 @media(max-width:350px){.mini-track img{display:none}.mini-actions button{padding-inline:5px}#miniPlay{min-width:48px}.mini-track strong{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.mini-player,.immersive-transport{transition:none}}
+
+/* EchoStory house campaign: a warm editorial interlude below the cockpit. */
+.echostory-promo{display:grid;grid-template-columns:minmax(120px, .62fr) minmax(0,1.8fr);align-items:center;gap:clamp(12px,3vw,32px);padding:clamp(16px,2.6vw,30px);border:1px solid #d4a88a55;border-radius:16px;background:radial-gradient(ellipse at 12% 50%,#56304480,transparent 66%),linear-gradient(115deg,#271a30,#18111f);box-shadow:0 12px 30px #0003;min-width:0}
+.echostory-promo-art{display:grid;place-items:center;min-width:0;gap:5px;color:#e8bfab}
+.echostory-promo-art svg{width:100%;max-width:230px;max-height:150px;height:auto;filter:drop-shadow(0 0 12px #e4ad9e30)}
+.echostory-promo-art>span{font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.15em;text-align:center}
+.echostory-promo-copy{min-width:0}
+.echostory-promo-copy .eyebrow{font:750 10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#d8b2a4;margin:0 0 9px}
+.echostory-wordmark{font:italic 500 22px/1.2 Georgia,serif;color:#efc9a5}
+.echostory-promo-copy h2{font:700 clamp(24px,3.5vw,38px)/1.13 Georgia,serif;color:#fff1e1;margin:7px 0 10px;letter-spacing:-.025em}
+.echostory-promo-copy>p:not(.eyebrow){color:#e6d4e1;font-size:14px;line-height:1.55;max-width:64ch;margin:0 0 15px}
+.echostory-cta{display:inline-flex;align-items:center;gap:16px;min-height:44px;padding:10px 17px;border-radius:8px;background:#f1c7a0;color:#241424!important;text-decoration:none;font-weight:800;font-size:13px;border:1px solid #ffe0c3}
+.echostory-cta:hover{background:#ffdfbf}.echostory-cta:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.echostory-promo-copy small{display:block;margin-top:8px;font-size:10px;line-height:1.45;color:#cdb8ce}
+@media(max-width:660px){.echostory-promo{grid-template-columns:1fr;gap:8px;padding:17px}.echostory-promo-art{display:none}.echostory-promo-copy h2{font-size:28px}.echostory-promo-copy>p:not(.eyebrow){font-size:13px}.echostory-cta{width:100%;justify-content:space-between}}
