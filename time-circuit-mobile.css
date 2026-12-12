@@ -77,3 +77,9 @@
  .immersive-active .viz-band-panel,.immersive-active .viz-energy-panel{bottom:75px!important}
  .store-hero{padding:16px!important}.store-hero-art img{max-height:160px}
 }
+
+/* Fit the entire visualizer in short landscape viewports; the instrument column can scroll below it. */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ .cockpit-screen:not(.immersive-active){height:clamp(150px,calc(100dvh - 165px),300px);min-height:0;align-self:start}
+ .cockpit-screen:not(.immersive-active) .viz{height:100%!important;min-height:0!important}
+}
