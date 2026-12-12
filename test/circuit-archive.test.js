@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {entries,unlocked,artifactSvg}=require('../time-circuit-archive.js');
+const {createLedger,KEY}=require('../time-circuit-passport.js');
+function ledger(){const m=new Map();const storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};return {storage,l:createLedger(storage,()=> 'TC-123456789ABC')};}
+test('no record means no collectibles; first actual arrival reveals one',()=>{const {l}=ledger();assert.deepEqual(unlocked(l.snapshot()),[]);l.arrive('1955');assert.deepEqual(unlocked(l.snapshot()),[]);l.arrive('1985');assert.deepEqual(unlocked(l.snapshot()).map(x=>x.code),['TC-X01']);});
+test('discoveries unlock matching collectibles in visit order without repeats',()=>{const {l}=ledger();for(const id of ['1985','2015','2015','3026','1955','lost'])l.arrive(id);assert.deepEqual(unlocked(l.snapshot()).map(x=>x.code),['TC-X01','TC-X03','TC-X04','TC-X02','TC-X00']);});
+test('lost transmission cannot appear before all ordinary destinations',()=>{assert.deepEqual(unlocked({visited:['1985','lost']}).map(x=>x.code),['TC-X01']);assert.deepEqual(unlocked({visited:['lost']}),[]);});
+test('collectibles persist by derivation from existing records; confirmed clear removes all',()=>{const {storage,l}=ledger();l.arrive('1985');l.arrive('1955');assert.equal(unlocked(createLedger(storage,()=> 'TC-AAAAAAAAAAAA').snapshot()).length,2);assert(l.clear());assert.equal(storage.getItem(KEY),null);assert.deepEqual(unlocked(l.snapshot()),[]);});
+test('five unique original SVG artifacts use only fixed content with no external requests',()=>{assert.equal(entries.length,5);assert.equal(new Set(entries.map(x=>x.code)).size,5);const art=entries.map(artifactSvg);assert.equal(new Set(art).size,5);for(const s of art){assert.match(s,/<svg/);assert.doesNotMatch(s,/<script|<image|href=|onload=/i);}assert.equal(artifactSvg({era:'1985'}),'');});
+test('archive ships with shell only and does not add payment, network or media behavior',()=>{const sw=fs.readFileSync('sw.js','utf8'),js=fs.readFileSync('time-circuit-archive.js','utf8');assert.match(sw,/time-circuit-archive.js\?v=1/);assert.match(sw,/time-circuit-archive.css\?v=1/);assert.doesNotMatch(js,/fetch\(|localStorage|new Audio\(|\.play\(/);});

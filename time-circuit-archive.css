@@ -1,0 +1,13 @@
+.passport-archive[hidden],.archive-record[hidden]{display:none!important}
+.passport-archive h3{display:flex;align-items:center;justify-content:space-between}
+#archiveCount{font:750 11px ui-monospace,monospace;color:#9ce3cf}
+.archive-choices{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.traveler-passport .archive-choices button{flex:1 0 auto;min-height:44px;font:700 11px ui-monospace,monospace;padding:7px 9px}
+.archive-choices button[aria-pressed="true"]{border-color:#e4b977;color:#ffe0a2;background:#343028}
+.archive-record{display:grid;gap:8px;background:#0b141b;border:1px solid #8cd5c33d;border-radius:10px;padding:13px;overflow-wrap:anywhere}
+.archive-code{font:750 10px/1.4 ui-monospace,monospace;letter-spacing:.13em;color:#81cdbb}
+.archive-record h4{margin:0;font-size:clamp(18px,4.6vw,24px);color:#e5f3ee}
+.archive-artifact{max-width:180px;width:100%;margin:auto}.archive-artifact svg{display:block;width:100%;height:auto}
+.archive-artifact-name{margin:0;text-align:center;color:#e9c58b;font-size:12px;font-weight:750}
+.archive-message{margin:5px 0;white-space:pre-wrap;font:500 13px/1.65 ui-monospace,monospace;color:#b1e1d4}
+.archive-caption{font-size:10px;color:#9caca9;margin:0}
