@@ -1,0 +1,36 @@
+/* Tempo Circuit cockpit — independent of the energy meter. */
+.tempo-circuit{display:grid;grid-template-columns:minmax(158px,.65fr) minmax(0,1.35fr);gap:12px 18px;align-items:center;margin-top:16px;padding:15px 18px;border:1px solid rgb(var(--signal-a-rgb)/.34);border-radius:14px;background:radial-gradient(ellipse at 0% 0%,rgb(var(--signal-a-rgb)/.09),transparent 60%),#0b0914;box-shadow:inset 0 0 24px #0005}
+.tempo-clock{position:relative;min-width:0;padding:12px 14px;border:1px solid rgb(var(--signal-a-rgb)/.25);border-radius:9px;background:#04070a;box-shadow:inset 0 0 16px #000}
+.tempo-label{font:800 10px/1.2 ui-monospace,monospace;letter-spacing:.16em;color:#a9b7c5}
+.tempo-clock-value{display:flex;align-items:baseline;gap:7px;margin:6px 0;color:var(--signal-a);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.tempo-clock-value strong{font-size:clamp(34px,4.2vw,54px);font-weight:800;line-height:1;letter-spacing:-.055em;text-shadow:0 0 18px rgb(var(--signal-a-rgb)/.35)}
+.tempo-clock-value span{font-size:12px;font-weight:800;letter-spacing:.1em}
+.tempo-source{display:block;color:#c6bdce;font-size:11px;line-height:1.4}
+.tempo-rate{display:inline-block;margin-top:8px;font:700 12px ui-monospace,monospace;color:var(--shop-accent,#ffce72)}
+.tempo-adjust{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:15px;min-width:0}
+.tempo-dial-art{--tempo-angle:0deg;width:80px;aspect-ratio:1;border-radius:50%;position:relative;border:1px solid #b5b9ce55;background:repeating-conic-gradient(from -135deg,#afb1c9 0deg 1deg,transparent 1deg 13.5deg),#100d1a;box-shadow:0 4px 14px #0007;isolation:isolate}
+.tempo-dial-art:before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#524a65,#171323 62%,#07060b);border:1px solid #ffffff25;box-shadow:inset 0 0 8px #000a}
+.tempo-dial-art span{position:absolute;inset:12px;transform:rotate(var(--tempo-angle));border-radius:50%;pointer-events:none}
+.tempo-dial-art span:after{content:"";position:absolute;left:calc(50% - 2px);top:2px;width:4px;height:17px;border-radius:3px;background:var(--shop-accent,#ffce72);box-shadow:0 0 10px #ffce7280}
+.tempo-controls{min-width:0;display:grid;gap:7px}
+.tempo-target-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tempo-target-row label{flex:1;min-width:75px;font-size:11px;color:#dcd2e6;font-weight:750}
+.tempo-target-row button,.tempo-actions button{min-height:38px;border-radius:8px;border:1px solid #ffffff28;background:#191423;color:#fff;font-weight:750;cursor:pointer}
+.tempo-target-row button{width:38px;font-size:20px}
+#tempoTarget{width:77px;min-height:38px;padding:5px;border:1px solid rgb(var(--signal-a-rgb)/.35);border-radius:7px;background:#080710;color:#fff;text-align:center;font:800 18px ui-monospace,monospace;appearance:textfield}
+#tempoTarget::-webkit-inner-spin-button,#tempoTarget::-webkit-outer-spin-button{appearance:none;margin:0}
+.tempo-slider-label{font-size:11px;color:#baafc7}
+#tempoDial{height:27px!important;margin:0;cursor:pointer;touch-action:pan-y}
+#tempoDial::-webkit-slider-thumb{width:22px!important;height:22px!important;margin-top:-9px!important}
+#tempoDial::-moz-range-thumb{width:20px!important;height:20px!important}
+.tempo-actions{display:flex;gap:7px;flex-wrap:wrap}
+.tempo-actions button{padding:7px 11px;font-size:12px}
+#tempo88{color:var(--shop-accent,#ffce72);border-color:#ffce7270}
+.tempo-actions button:hover:not(:disabled),.tempo-target-row button:hover:not(:disabled){background:#292139}
+.tempo-circuit button:disabled,.tempo-circuit input:disabled{opacity:.4;cursor:not-allowed}
+.tempo-state,.tempo-note{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45;color:#d9cfdf}
+.tempo-note{margin-top:-7px;font-size:10px;color:#afa5bb}
+.tempo-circuit[data-tempo-limited="true"] .tempo-state{color:#ffce72}
+.time-circuits{font-variant-numeric:tabular-nums}
+@media(max-width:660px){.tempo-circuit{grid-template-columns:1fr;padding:12px;gap:10px}.tempo-clock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px}.tempo-label{grid-column:1/-1}.tempo-clock-value{margin:3px 0}.tempo-clock-value strong{font-size:36px}.tempo-source{grid-column:1;grid-row:3}.tempo-rate{grid-column:2;grid-row:2;margin:0}.tempo-adjust{grid-template-columns:64px minmax(0,1fr);gap:9px}.tempo-dial-art{width:60px}.tempo-target-row label{flex-basis:100%}.tempo-target-row button,.tempo-actions button{min-height:44px}.tempo-state,.tempo-note{grid-column:1}.tempo-note{margin-top:-5px}}
+@media(max-width:350px){.tempo-adjust{grid-template-columns:1fr}.tempo-dial-art{display:none}}
